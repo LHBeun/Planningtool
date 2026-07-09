@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Examenplanner</title>
+
+<!-- PWA -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2B3A67">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Examenplanner">
+<meta name="mobile-web-app-capable" content="yes">
+
+<style>
+  :root{
+    --bg:#FFFFFF;
+    --bg-soft:#F6F5F1;
+    --bg-soft-2:#EFEDE7;
+    --ink:#1E2130;
+    --ink-soft:#5B5F73;
+    --ink-faint:#9296A6;
+    --line:#DEDBD3;
+    --line-strong:#C7C3B8;
+    --accent:#2B3A67;
+    --accent-soft:#E7EAF3;
+    --accent-hover:#1E2A4D;
+    --danger:#B23A2E;
+    --danger-soft:#F5E4E1;
+    --success:#2F7D4F;
+    --success-soft:#E3F1E7;
+    --activity-bg:#EFECE3;
+    --activity-border:#B9B2A0;
+    --radius:6px;
+    --font-display:Georgia,'Iowan Old Style','Palatino Linotype','Book Antiqua',serif;
+    --font-body:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+    --font-mono:'SF Mono','Cascadia Mono',Consolas,'Liberation Mono',monospace;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:var(--font-body);
+    color:var(--ink);
+    background:var(--bg-soft);
+    -webkit-font-smoothing:antialiased;
+  }
+  #app{display:flex;min-height:100vh;}
+
+  /* ---------- Sidebar ---------- */
+  #sidebar{
+    width:270px;
+    flex:0 0 270px;
+    background:var(--bg-soft);
+    border-right:1px solid var(--line);
+    display:flex;
+    flex-direction:column;
+    padding:20px 16px;
+    gap:18px;
+  }
+  .brand{
+    font-family:var(--font-display);
+    font-size:1.35rem;
+    font-weight:700;
+    letter-spacing:-0.01em;
+    color:var(--ink);
+    padding:0 4px;
+  }
+  .brand small{
+    display:block;
+    font-family:var(--font-body);
+    font-size:0.68rem;
+    font-weight:600;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--ink-faint);
+    margin-top:2px;
+  }
+  .btn{
+    font-family:var(--font-body);
+    font-size:0.85rem;
+    font-weight:600;
+    border:1px solid var(--line-strong);
+    background:var(--bg);
+    color:var(--ink);
+    padding:9px 14px;
+    border-radius:var(--radius);
+    cursor:pointer;
+    text-align:left;
+    transition:background 0.12s ease, border-color 0.12s ease;
+  }
+  .btn:hover{background:var(--bg-soft-2);}
+  .btn-primary{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .btn-primary:hover{background:var(--accent-hover);}
+  .btn-danger{background:var(--bg);border-color:var(--danger);color:var(--danger);}
+  .btn-danger:hover{background:var(--danger-soft);}
+  .btn-block{width:100%;}
+  .btn-sm{padding:5px 10px;font-size:0.76rem;}
+  .btn-ghost{background:transparent;border-color:transparent;color:var(--ink-soft);}
+  .btn-ghost:hover{background:var(--bg-soft-2);}
+
+  .nav-section{display:flex;flex-direction:column;gap:2px;}
+  .nav-heading{
+    font-size:0.68rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--ink-faint);padding:10px 8px 4px;
+  }
+  .nav-item{
+    display:flex;align-items:center;gap:9px;padding:8px 8px;border-radius:var(--radius);
+    cursor:pointer;font-size:0.88rem;color:var(--ink);border:1px solid transparent;
+  }
+  .nav-item:hover{background:var(--bg-soft-2);}
+  .nav-item.active{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600;}
+  .nav-dot{width:9px;height:9px;border-radius:50%;flex:0 0 9px;}
+  .nav-item-label{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .nav-item-meta{font-family:var(--font-mono);font-size:0.72rem;color:var(--ink-faint);}
+  .nav-item.past{opacity:0.55;}
+  .nav-item.active .nav-item-meta{color:var(--accent);}
+  .sidebar-bottom{margin-top:auto;display:flex;flex-direction:column;gap:8px;padding-top:10px;border-top:1px solid var(--line);}
+
+  /* ---------- Main ---------- */
+  #main{flex:1;min-width:0;padding:26px 34px;background:var(--bg);}
+  .view-header{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:20px;flex-wrap:wrap;}
+  .view-title{font-family:var(--font-display);font-size:1.7rem;margin:0;letter-spacing:-0.01em;}
+  .view-sub{color:var(--ink-soft);font-size:0.9rem;margin-top:2px;}
+
+  .toggle-group{display:inline-flex;border:1px solid var(--line-strong);border-radius:var(--radius);overflow:hidden;}
+  .toggle-group button{
+    font-family:var(--font-body);border:none;background:var(--bg);color:var(--ink-soft);
+    padding:7px 14px;font-size:0.82rem;font-weight:600;cursor:pointer;border-right:1px solid var(--line-strong);
+  }
+  .toggle-group button:last-child{border-right:none;}
+  .toggle-group button.active{background:var(--accent);color:#fff;}
+
+  .calendar-nav{display:flex;align-items:center;gap:10px;}
+  .calendar-nav .btn-sm{padding:5px 9px;}
+  .calendar-range-label{font-family:var(--font-mono);font-size:0.85rem;color:var(--ink-soft);min-width:150px;text-align:center;}
+
+  /* ---------- Calendar ---------- */
+  .calendar-grid{display:grid;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;}
+  .calendar-grid.week{grid-template-columns:repeat(7,1fr);}
+  .calendar-grid.month{grid-template-columns:repeat(7,1fr);}
+  .cal-weekday-head{
+    background:var(--bg-soft);padding:6px 8px;font-size:0.68rem;font-weight:700;
+    letter-spacing:0.06em;text-transform:uppercase;color:var(--ink-faint);text-align:left;
+  }
+  .cal-day{
+    background:var(--bg);min-height:132px;padding:6px 6px 8px;
+    display:flex;flex-direction:column;gap:4px;position:relative;
+  }
+  .calendar-grid.month .cal-day{min-height:104px;}
+  .cal-day.other-month{background:var(--bg-soft);}
+  .cal-day.other-month .cal-daynum{color:var(--ink-faint);}
+  .cal-day.today{box-shadow:inset 0 0 0 2px var(--accent);}
+  .cal-day.dragover{background:var(--accent-soft);}
+  .cal-daynum{font-family:var(--font-mono);font-size:0.78rem;color:var(--ink-soft);display:flex;justify-content:space-between;align-items:center;}
+  .cal-daynum .daymin{font-size:0.65rem;color:var(--ink-faint);}
+  .cal-items{display:flex;flex-direction:column;gap:3px;overflow-y:auto;max-height:170px;}
+
+  /* ---------- Session / activity chips ---------- */
+  .session-chip{
+    border-radius:5px;padding:4px 7px;font-size:0.74rem;line-height:1.25;cursor:pointer;
+    border-left:3px solid transparent;background:var(--bg-soft-2);color:var(--ink);
+    display:flex;flex-direction:column;gap:1px;
+  }
+  .session-chip[draggable=true]{cursor:grab;}
+  .session-chip:active{cursor:grabbing;}
+  .session-chip.done{opacity:0.62;}
+  .session-chip .sc-time{font-family:var(--font-mono);font-size:0.65rem;opacity:0.75;display:flex;justify-content:space-between;gap:4px;}
+  .session-chip .sc-exam{font-size:0.6rem;font-weight:700;letter-spacing:0.02em;opacity:0.75;}
+  .session-chip .sc-name{font-weight:600;}
+  .session-chip .sc-name.done-strike{text-decoration:line-through;}
+  .session-chip .sc-check{font-size:0.72rem;}
+
+  .activity-chip{
+    border-radius:5px;padding:4px 7px;font-size:0.74rem;line-height:1.25;cursor:pointer;
+    background:var(--activity-bg);border:1px dashed var(--activity-border);color:var(--ink-soft);
+  }
+  .activity-chip .ac-time{font-family:var(--font-mono);font-size:0.65rem;opacity:0.8;}
+  .activity-chip .ac-name{font-weight:600;color:var(--ink);}
+  .activity-chip .ac-rec{font-size:0.62rem;opacity:0.75;}
+
+  .topic-chip{
+    border-radius:5px;padding:5px 8px;font-size:0.76rem;line-height:1.25;cursor:grab;
+    border-left:3px solid transparent;background:var(--bg-soft-2);color:var(--ink);
+    display:flex;flex-direction:column;gap:1px;
+  }
+  .topic-chip:active{cursor:grabbing;}
+  .topic-chip.selected{outline:2px solid var(--accent);outline-offset:1px;}
+  .topic-chip .tc-exam{font-size:0.62rem;font-weight:700;letter-spacing:0.02em;opacity:0.75;}
+  .topic-chip .tc-name{font-weight:600;}
+
+  .bucket{margin-top:18px;border:1px solid var(--line);border-radius:var(--radius);background:var(--bg-soft);padding:12px 14px;}
+  .bucket-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap;gap:6px;}
+  .bucket-head h3{font-family:var(--font-display);font-size:1rem;margin:0;}
+  .bucket-hint{font-size:0.76rem;color:var(--ink-faint);}
+  .bucket-groups{display:flex;flex-direction:column;gap:10px;}
+  .bucket-group-label{font-size:0.72rem;font-weight:700;color:var(--ink-soft);display:flex;align-items:center;gap:6px;margin-bottom:5px;}
+  .bucket-row{display:flex;flex-wrap:wrap;gap:6px;min-height:34px;}
+  .bucket-empty{font-size:0.8rem;color:var(--ink-faint);font-style:italic;padding:6px 0;}
+
+  /* ---------- Exam detail view ---------- */
+  .exam-header{
+    display:flex;align-items:flex-start;gap:18px;padding:18px 20px;
+    background:var(--bg-soft);border:1px solid var(--line);border-radius:var(--radius);margin-bottom:22px;flex-wrap:wrap;
+  }
+  .exam-color-bar{width:8px;align-self:stretch;border-radius:4px;flex:0 0 8px;}
+  .exam-header-main{flex:1;min-width:220px;}
+  .exam-subject{font-family:var(--font-display);font-size:1.5rem;margin:0 0 4px;}
+  .exam-date-row{color:var(--ink-soft);font-size:0.88rem;display:flex;align-items:center;gap:10px;}
+  .progress-bar-track{background:var(--bg-soft-2);border-radius:20px;height:8px;width:220px;overflow:hidden;margin-top:10px;}
+  .progress-bar-fill{background:var(--success);height:100%;border-radius:20px;transition:width 0.2s ease;}
+  .progress-bar-label{font-size:0.75rem;color:var(--ink-soft);margin-top:4px;font-family:var(--font-mono);}
+
+  .countdown-chip{background:var(--ink);color:#fff;border-radius:var(--radius);padding:10px 18px;text-align:center;min-width:118px;}
+  .countdown-chip.past{background:var(--bg-soft-2);color:var(--ink-soft);}
+  .countdown-num{font-family:var(--font-mono);font-size:2rem;font-weight:700;font-variant-numeric:tabular-nums;display:block;line-height:1;}
+  .countdown-label{font-size:0.62rem;letter-spacing:0.07em;text-transform:uppercase;opacity:0.85;display:block;margin-top:4px;}
+
+  .topic-form{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;align-items:flex-end;}
+  .topic-form input[type=text]{flex:1;min-width:220px;}
+  input[type=text],input[type=number],input[type=date],input[type=time]{
+    font-family:var(--font-body);font-size:0.86rem;padding:8px 10px;
+    border:1px solid var(--line-strong);border-radius:var(--radius);background:var(--bg);color:var(--ink);
+  }
+  input:focus,button:focus,[tabindex]:focus{outline:2px solid var(--accent);outline-offset:1px;}
+  label.field-label{font-size:0.72rem;font-weight:700;color:var(--ink-soft);letter-spacing:0.03em;text-transform:uppercase;display:block;margin-bottom:4px;}
+
+  .topic-list{display:flex;flex-direction:column;gap:8px;}
+  .topic-row{border:1px solid var(--line);border-radius:var(--radius);background:var(--bg);padding:11px 14px;}
+  .topic-row.done{background:var(--success-soft);border-color:var(--success);}
+  .topic-row-top{display:flex;align-items:center;gap:10px;cursor:pointer;}
+  .topic-row-name{font-weight:600;flex:1;}
+  .topic-row-name.done-strike{text-decoration:line-through;color:var(--ink-soft);}
+  .topic-row-meta{font-family:var(--font-mono);font-size:0.75rem;color:var(--ink-soft);white-space:nowrap;}
+  .chev{font-size:0.7rem;color:var(--ink-faint);transition:transform 0.15s ease;}
+  .topic-row.expanded .chev{transform:rotate(90deg);}
+  .topic-detail{display:none;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);}
+  .topic-row.expanded .topic-detail{display:block;}
+  .criteria-list{display:flex;flex-direction:column;gap:6px;margin-bottom:10px;}
+  .criteria-item{display:flex;align-items:center;gap:8px;font-size:0.85rem;}
+  .criteria-item input[type=checkbox]{width:16px;height:16px;accent-color:var(--success);}
+  .criteria-item .crit-label{flex:1;}
+  .criteria-item.done .crit-label{color:var(--ink-faint);text-decoration:line-through;}
+  .criteria-add{display:flex;gap:6px;margin-top:4px;}
+  .criteria-add input{flex:1;}
+  .quick-done-row{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:0.86rem;font-weight:600;}
+  .quick-done-row input[type=checkbox]{width:17px;height:17px;accent-color:var(--success);}
+  .topic-detail-actions{display:flex;gap:8px;margin-top:12px;justify-content:space-between;align-items:center;flex-wrap:wrap;}
+
+  .session-list{display:flex;flex-direction:column;gap:6px;margin:10px 0;}
+  .session-list-item{
+    display:flex;align-items:center;gap:8px;font-size:0.82rem;background:var(--bg-soft);
+    border:1px solid var(--line);border-radius:5px;padding:6px 9px;
+  }
+  .session-list-item .sli-when{font-family:var(--font-mono);color:var(--ink-soft);flex:1;}
+  .session-list-empty{font-size:0.8rem;color:var(--ink-faint);font-style:italic;}
+
+  .archive-toggle{font-size:0.8rem;color:var(--ink-soft);cursor:pointer;padding:6px 8px;user-select:none;}
+  .archive-toggle:hover{color:var(--ink);}
+
+  /* ---------- Modal ---------- */
+  .modal-overlay{position:fixed;inset:0;background:rgba(30,33,48,0.45);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px;}
+  .modal-panel{
+    background:var(--bg);border-radius:8px;max-width:460px;width:100%;padding:22px 24px;
+    box-shadow:0 12px 40px rgba(0,0,0,0.25);max-height:85vh;overflow-y:auto;position:relative;
+  }
+  .modal-panel h2{font-family:var(--font-display);font-size:1.2rem;margin:0 0 4px;}
+  .modal-context{font-size:0.8rem;color:var(--ink-soft);margin-bottom:14px;}
+  .modal-field{margin-bottom:14px;}
+  .modal-row{display:flex;gap:10px;}
+  .modal-row .modal-field{flex:1;}
+  .modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px;flex-wrap:wrap;}
+  .modal-actions.split{justify-content:space-between;}
+  .modal-close-x{position:absolute;top:14px;right:16px;background:none;border:none;font-size:1.1rem;color:var(--ink-faint);cursor:pointer;}
+  .weekday-picker{display:flex;gap:6px;flex-wrap:wrap;}
+  .weekday-picker label{
+    display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;
+    border:1px solid var(--line-strong);font-size:0.75rem;cursor:pointer;user-select:none;
+  }
+  .weekday-picker input{display:none;}
+  .weekday-picker input:checked + span{color:#fff;}
+  .weekday-picker label:has(input:checked){background:var(--accent);border-color:var(--accent);color:#fff;}
+  .activity-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:0.85rem;}
+  .activity-row:last-child{border-bottom:none;}
+  .activity-row .ar-main{flex:1;}
+  .activity-row .ar-when{font-family:var(--font-mono);font-size:0.72rem;color:var(--ink-soft);}
+
+  /* ---------- Toast ---------- */
+  #toast-root{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:200;display:flex;flex-direction:column;gap:8px;align-items:center;}
+  .toast{background:var(--ink);color:#fff;padding:9px 16px;border-radius:20px;font-size:0.82rem;box-shadow:0 6px 20px rgba(0,0,0,0.2);animation:toast-in 0.15s ease;}
+  @keyframes toast-in{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+
+  .empty-state{padding:40px 20px;text-align:center;color:var(--ink-faint);}
+  .empty-state h3{font-family:var(--font-display);color:var(--ink-soft);font-weight:400;margin-bottom:6px;}
+
+  /* ---------- Responsive ---------- */
+  @media (max-width:820px){
+    #app{flex-direction:column;}
+    #sidebar{width:100%;flex:none;flex-direction:row;flex-wrap:wrap;border-right:none;border-bottom:1px solid var(--line);}
+    .sidebar-bottom{margin-top:0;border-top:none;flex-direction:row;flex-wrap:wrap;}
+    #main{padding:20px 16px;}
+    .calendar-grid.week{grid-template-columns:repeat(7,minmax(96px,1fr));overflow-x:auto;}
+  }
+
+  /* ---------- Print ---------- */
+  @media print{
+    #sidebar,.view-header .toggle-group,.calendar-nav,.btn,.topic-form,.criteria-add,#toast-root{display:none !important;}
+    body{background:#fff;}
+    #main{padding:0;}
+    .cal-day{min-height:100px;}
+  }
+</style>
+</head>
+<body>
+  <div id="app">
+    <aside id="sidebar"></aside>
+    <main id="main"></main>
+  </div>
+  <div id="modal-root"></div>
+  <div id="toast-root"></div>
+  <input type="file" id="import-file-input" accept="application/json" style="display:none">
+
+<script>
+'use strict';
+
+/* =========================================================
+   PWA: SERVICE WORKER REGISTRATION
+   ========================================================= */
+if('serviceWorker' in navigator){
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch((err) => {
+      console.error('Service worker registratie mislukt:', err);
+    });
+  });
+}
+
+/* =========================================================
+   CONSTANTS
+   ========================================================= */
+const STORAGE_KEY = 'examenplanner-v2';
+const SUBJECT_PALETTE = ['#4C6EF5','#F76707','#2F9E44','#E64980','#7048E8','#F59F00','#0CA678','#E03131','#1098AD','#9C36B5'];
+const DEFAULT_CRITERIA = [
+  'Kan het reproduceren',
+  'Kan examenopgaven maken',
+  'Kan het in eigen woorden uitleggen'
+];
+const WEEKDAY_LABELS = ['Ma','Di','Wo','Do','Vr','Za','Zo'];
+const WEEKDAY_PICKER = [
+  {val:1,label:'Ma'},{val:2,label:'Di'},{val:3,label:'Wo'},{val:4,label:'Do'},
+  {val:5,label:'Vr'},{val:6,label:'Za'},{val:0,label:'Zo'}
+];
+const MONTH_LABELS = ['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'];
+
+/* =========================================================
+   UTILITIES
+   ========================================================= */
+function uid(prefix){
+  return (prefix ? prefix + '-' : '') + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 9);
+}
+function toISO(date){
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+function fromISO(iso){
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
+function addDays(date, n){ const d = new Date(date); d.setDate(d.getDate() + n); return d; }
+function addMonths(date, n){ const d = new Date(date); d.setMonth(d.getMonth() + n); return d; }
+function todayISO(){ return toISO(new Date()); }
+function isToday(iso){ return iso === todayISO(); }
+function daysBetween(isoA, isoB){ return Math.round((fromISO(isoB) - fromISO(isoA)) / 86400000); }
+function startOfWeek(date){
+  const d = new Date(date);
+  const day = d.getDay();
+  const diff = (day === 0 ? -6 : 1 - day);
+  d.setDate(d.getDate() + diff);
+  return d;
+}
+function startOfMonth(date){ return new Date(date.getFullYear(), date.getMonth(), 1); }
+function formatDateNL(iso){
+  const d = fromISO(iso);
+  return `${d.getDate()} ${MONTH_LABELS[d.getMonth()]} ${d.getFullYear()}`;
+}
+function formatDateShort(iso){
+  const d = fromISO(iso);
+  return `${d.getDate()} ${MONTH_LABELS[d.getMonth()].slice(0,3)}`;
+}
+function escapeHTML(str){
+  const div = document.createElement('div');
+  div.textContent = str == null ? '' : String(str);
+  return div.innerHTML;
+}
+function clamp(n, min, max){ return Math.max(min, Math.min(max, n)); }
+function timeToMinutes(t){
+  if(!t) return 0;
+  const [h, m] = t.split(':').map(Number);
+  return h * 60 + m;
+}
+function minutesToTime(mins){
+  mins = ((mins % 1440) + 1440) % 1440;
+  const h = String(Math.floor(mins / 60)).padStart(2, '0');
+  const m = String(mins % 60).padStart(2, '0');
+  return `${h}:${m}`;
+}
+function durationMinutes(start, end){ return timeToMinutes(end) - timeToMinutes(start); }
+function suggestStartTime(){ return '16:00'; }
+function suggestEndTime(start){ return minutesToTime(timeToMinutes(start) + 30); }
+
+/* =========================================================
+   STATE
+   ========================================================= */
+function defaultState(){
+  return { exams: [], sessions: [], activities: [] };
+}
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return defaultState();
+    const parsed = JSON.parse(raw);
+    if(!parsed || !Array.isArray(parsed.exams)) return defaultState();
+    if(!Array.isArray(parsed.sessions)) parsed.sessions = [];
+    if(!Array.isArray(parsed.activities)) parsed.activities = [];
+    return parsed;
+  }catch(e){
+    console.error('Kon planning niet laden, begin opnieuw.', e);
+    return defaultState();
+  }
+}
+function saveState(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }catch(e){
+    console.error(e);
+    showToast('Opslaan is mislukt (browseropslag vol of geblokkeerd).');
+  }
+}
+
+let state = loadState();
+
+/* ---- derived helpers ---- */
+function getExam(examId){ return state.exams.find(e => e.id === examId) || null; }
+function getTopic(topicId){
+  for(const exam of state.exams){
+    const t = exam.topics.find(t => t.id === topicId);
+    if(t) return { topic: t, exam };
+  }
+  return null;
+}
+function topicIsDone(topic){
+  return topic.criteria.length > 0 && topic.criteria.every(c => c.done);
+}
+function examProgress(exam){
+  if(exam.topics.length === 0) return 0;
+  const done = exam.topics.filter(topicIsDone).length;
+  return done / exam.topics.length;
+}
+function examIsPast(exam){ return exam.date < todayISO(); }
+function nextColor(){ return SUBJECT_PALETTE[state.exams.length % SUBJECT_PALETTE.length]; }
+function allTopicsFlat(){
+  const out = [];
+  for(const exam of state.exams){
+    for(const topic of exam.topics){ out.push({ topic, exam }); }
+  }
+  return out;
+}
+function sessionsForTopic(topicId){ return state.sessions.filter(s => s.topicId === topicId); }
+function sessionsOnDate(iso){ return state.sessions.filter(s => s.date === iso); }
+function activityOccursOn(activity, iso){
+  if(!activity.recurring) return activity.date === iso;
+  if(iso < activity.date) return false;
+  if(activity.until && iso > activity.until) return false;
+  return activity.weekdays.includes(fromISO(iso).getDay());
+}
+function activitiesOnDate(iso){ return state.activities.filter(a => activityOccursOn(a, iso)); }
+
+/* =========================================================
+   APP / VIEW STATE (not persisted)
+   ========================================================= */
+let currentView = 'overzicht'; // 'overzicht' | examId
+let calendarMode = 'week';     // 'week' | 'month'
+let calendarAnchor = new Date();
+let selectedTopicId = null;    // click-to-place fallback
+let expandedTopicId = null;
+let archiveOpen = false;
+let draggingPayload = null;
+
+/* =========================================================
+   TOAST
+   ========================================================= */
+let toastTimer = null;
+function showToast(msg){
+  const root = document.getElementById('toast-root');
+  root.innerHTML = `<div class="toast">${escapeHTML(msg)}</div>`;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { root.innerHTML = ''; }, 2600);
+}
+
+/* =========================================================
+   MODAL
+   ========================================================= */
+function openModal(html){
+  document.getElementById('modal-root').innerHTML = `
+    <div class="modal-overlay" id="modal-overlay">
+      <div class="modal-panel" role="dialog" aria-modal="true">
+        <button class="modal-close-x" onclick="closeModal()" aria-label="Sluiten">✕</button>
+        ${html}
+      </div>
+    </div>`;
+  document.getElementById('modal-overlay').addEventListener('mousedown', (e) => {
+    if(e.target.id === 'modal-overlay') closeModal();
+  });
+}
+function closeModal(){ document.getElementById('modal-root').innerHTML = ''; }
+
+/* =========================================================
+   RENDER: ROOT
+   ========================================================= */
+function renderApp(){ renderSidebar(); renderMain(); }
+
+/* =========================================================
+   RENDER: SIDEBAR
+   ========================================================= */
+function renderSidebar(){
+  const upcoming = state.exams.filter(e => !examIsPast(e)).sort((a,b) => a.date.localeCompare(b.date));
+  const past = state.exams.filter(e => examIsPast(e)).sort((a,b) => b.date.localeCompare(a.date));
+
+  const examItem = (exam, isPast) => {
+    const days = daysBetween(todayISO(), exam.date);
+    const meta = isPast ? `${Math.abs(days)}d geleden` : (days === 0 ? 'vandaag' : `${days}d`);
+    return `
+      <div class="nav-item ${currentView === exam.id ? 'active' : ''} ${isPast ? 'past' : ''}" onclick="setView('${exam.id}')">
+        <span class="nav-dot" style="background:${exam.color}"></span>
+        <span class="nav-item-label">${escapeHTML(exam.subject)}</span>
+        <span class="nav-item-meta">${meta}</span>
+      </div>`;
+  };
+
+  let html = `
+    <div class="brand">Examenplanner<small>studieplanning</small></div>
+    <button class="btn btn-primary btn-block" onclick="openAddExamModal()">+ Nieuwe toets</button>
+    <nav class="nav-section">
+      <div class="nav-item ${currentView === 'overzicht' ? 'active' : ''}" onclick="setView('overzicht')">
+        <span class="nav-dot" style="background:var(--ink-faint)"></span>
+        <span class="nav-item-label">Totaaloverzicht</span>
+      </div>
+    </nav>
+    <div class="nav-section">
+      <div class="nav-heading">Toetsen</div>
+      ${upcoming.length ? upcoming.map(e => examItem(e, false)).join('') : '<div class="bucket-empty" style="padding:4px 8px;">Nog geen toetsen</div>'}
+    </div>`;
+
+  if(past.length){
+    html += `
+      <div class="nav-section">
+        <div class="archive-toggle" onclick="toggleArchive()">${archiveOpen ? '▾' : '▸'} Archief (${past.length})</div>
+        ${archiveOpen ? past.map(e => examItem(e, true)).join('') : ''}
+      </div>`;
+  }
+
+  html += `
+    <div class="sidebar-bottom">
+      <button class="btn" onclick="openActivitiesModal()">Activiteiten beheren</button>
+      <button class="btn" onclick="exportData()">Exporteren (JSON)</button>
+      <button class="btn" onclick="document.getElementById('import-file-input').click()">Importeren (JSON)</button>
+    </div>`;
+
+  document.getElementById('sidebar').innerHTML = html;
+}
+function toggleArchive(){ archiveOpen = !archiveOpen; renderSidebar(); }
+function setView(view){ currentView = view; expandedTopicId = null; selectedTopicId = null; renderApp(); }
+
+/* =========================================================
+   RENDER: MAIN DISPATCH
+   ========================================================= */
+function renderMain(){
+  if(currentView === 'overzicht'){ renderOverzicht(); }
+  else{ renderExamDetail(currentView); }
+}
+
+/* =========================================================
+   RENDER: TOTAALOVERZICHT
+   ========================================================= */
+function renderOverzicht(){
+  const main = document.getElementById('main');
+  main.innerHTML = `
+    <div class="view-header">
+      <div>
+        <h1 class="view-title">Totaaloverzicht</h1>
+        <div class="view-sub">Alle leermomenten en activiteiten bij elkaar.</div>
+      </div>
+      <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;">
+        <div class="calendar-nav">
+          <button class="btn btn-sm" onclick="calNav(-1)">‹</button>
+          <span class="calendar-range-label" id="cal-range-label"></span>
+          <button class="btn btn-sm" onclick="calNav(1)">›</button>
+          <button class="btn btn-sm" onclick="calToday()">Vandaag</button>
+        </div>
+        <div class="toggle-group">
+          <button class="${calendarMode === 'week' ? 'active' : ''}" onclick="setCalMode('week')">Week</button>
+          <button class="${calendarMode === 'month' ? 'active' : ''}" onclick="setCalMode('month')">Maand</button>
+        </div>
+      </div>
+    </div>
+    <div id="calendar-holder"></div>
+    <div id="bucket-holder"></div>
+  `;
+  renderCalendar();
+  renderBucket();
+}
+function setCalMode(mode){ calendarMode = mode; renderOverzicht(); }
+function calNav(dir){
+  calendarAnchor = calendarMode === 'week' ? addDays(calendarAnchor, dir * 7) : addMonths(calendarAnchor, dir);
+  renderOverzicht();
+}
+function calToday(){ calendarAnchor = new Date(); renderOverzicht(); }
+
+function dayCellHTML(dateObj, opts){
+  const iso = toISO(dateObj);
+  const sessionsEnriched = sessionsOnDate(iso).map(s => {
+    const found = getTopic(s.topicId);
+    return found ? { session: s, topic: found.topic, exam: found.exam } : null;
+  }).filter(Boolean);
+  const activities = activitiesOnDate(iso);
+  const totalMin = sessionsEnriched.reduce((sum, x) => sum + Math.max(0, durationMinutes(x.session.startTime, x.session.endTime)), 0);
+
+  const combined = [
+    ...sessionsEnriched.map(x => ({ key: x.session.startTime, html: sessionChipHTML(x.session, x.topic, x.exam) })),
+    ...activities.map(a => ({ key: a.startTime, html: activityChipHTML(a) }))
+  ].sort((a, b) => a.key.localeCompare(b.key));
+
+  const classes = ['cal-day'];
+  if(opts.otherMonth) classes.push('other-month');
+  if(isToday(iso)) classes.push('today');
+
+  return `
+    <div class="${classes.join(' ')}"
+         data-date="${iso}"
+         ondragover="onDayDragOver(event)"
+         ondragleave="onDayDragLeave(event)"
+         ondrop="onDayDrop(event, '${iso}')"
+         onclick="onDayClick('${iso}')">
+      <div class="cal-daynum">
+        <span>${dateObj.getDate()}${opts.showMonth ? ' ' + MONTH_LABELS[dateObj.getMonth()].slice(0,3) : ''}</span>
+        ${totalMin ? `<span class="daymin">${totalMin} min</span>` : ''}
+      </div>
+      <div class="cal-items">${combined.map(c => c.html).join('')}</div>
+    </div>`;
+}
+
+function renderCalendar(){
+  const holder = document.getElementById('calendar-holder');
+  const rangeLabel = document.getElementById('cal-range-label');
+
+  if(calendarMode === 'week'){
+    const start = startOfWeek(calendarAnchor);
+    const days = Array.from({length:7}, (_, i) => addDays(start, i));
+    rangeLabel.textContent = `${days[0].getDate()} ${MONTH_LABELS[days[0].getMonth()].slice(0,3)} — ${days[6].getDate()} ${MONTH_LABELS[days[6].getMonth()].slice(0,3)} ${days[6].getFullYear()}`;
+    holder.innerHTML = `
+      <div class="calendar-grid week">
+        ${WEEKDAY_LABELS.map(l => `<div class="cal-weekday-head">${l}</div>`).join('')}
+        ${days.map(d => dayCellHTML(d, {otherMonth:false, showMonth:false})).join('')}
+      </div>`;
+  }else{
+    const monthStart = startOfMonth(calendarAnchor);
+    const gridStart = startOfWeek(monthStart);
+    const days = Array.from({length:42}, (_, i) => addDays(gridStart, i));
+    rangeLabel.textContent = `${MONTH_LABELS[calendarAnchor.getMonth()]} ${calendarAnchor.getFullYear()}`;
+    holder.innerHTML = `
+      <div class="calendar-grid month">
+        ${WEEKDAY_LABELS.map(l => `<div class="cal-weekday-head">${l}</div>`).join('')}
+        ${days.map(d => dayCellHTML(d, {otherMonth: d.getMonth() !== calendarAnchor.getMonth(), showMonth:false})).join('')}
+      </div>`;
+  }
+}
+
+function renderBucket(){
+  const holder = document.getElementById('bucket-holder');
+  const open = allTopicsFlat().filter(({topic}) => !topicIsDone(topic));
+  const byExam = {};
+  for(const {topic, exam} of open){
+    if(!byExam[exam.id]) byExam[exam.id] = { exam, topics: [] };
+    byExam[exam.id].topics.push(topic);
+  }
+  const groups = Object.values(byExam);
+
+  holder.innerHTML = `
+    <div class="bucket" ondragover="onBucketDragOver(event)" ondrop="onBucketDrop(event)" onclick="onBucketClick(event)">
+      <div class="bucket-head">
+        <h3>Onderwerpen</h3>
+        <span class="bucket-hint">${selectedTopicId ? 'Klik een dag om een sessie in te plannen' : 'Sleep naar een dag om een sessie te plannen \u2014 mag ook vaker dan \u00e9\u00e9n keer'}</span>
+      </div>
+      <div class="bucket-groups">
+        ${groups.length ? groups.map(g => `
+          <div>
+            <div class="bucket-group-label"><span class="nav-dot" style="background:${g.exam.color}"></span>${escapeHTML(g.exam.subject)}</div>
+            <div class="bucket-row">${g.topics.map(t => topicChipHTML(t, g.exam)).join('')}</div>
+          </div>`).join('') : '<div class="bucket-empty">Alle onderwerpen zijn klaar \u2014 mooi zo. Voeg een toets of onderwerp toe om verder te plannen.</div>'}
+      </div>
+    </div>`;
+}
+
+function topicChipHTML(topic, exam){
+  const classes = ['topic-chip'];
+  if(selectedTopicId === topic.id) classes.push('selected');
+  const sessCount = sessionsForTopic(topic.id).length;
+  return `
+    <div class="${classes.join(' ')}"
+         style="border-left-color:${exam.color}"
+         draggable="true"
+         ondragstart="onDragStart(event,'topic','${topic.id}')"
+         onclick="event.stopPropagation(); onTopicChipClick('${topic.id}')"
+         title="${escapeHTML(exam.subject)} \u2014 sleep naar een dag, of klik en klik dan op een dag">
+      <span class="tc-exam" style="color:${exam.color}">${escapeHTML(exam.subject)}</span>
+      <span class="tc-name">${escapeHTML(topic.name)}${sessCount ? ` \u00b7 ${sessCount}\u00d7 gepland` : ''}</span>
+    </div>`;
+}
+
+function sessionChipHTML(session, topic, exam){
+  const done = topicIsDone(topic);
+  return `
+    <div class="session-chip ${done ? 'done' : ''}"
+         style="border-left-color:${exam.color}"
+         draggable="true"
+         ondragstart="onDragStart(event,'session','${session.id}')"
+         onclick="event.stopPropagation(); openSessionModal({mode:'edit', sessionId:'${session.id}'})"
+         title="${escapeHTML(exam.subject)} \u2014 klik om te bewerken">
+      <span class="sc-exam" style="color:${exam.color}">${escapeHTML(exam.subject)}</span>
+      <span class="sc-name ${done ? 'done-strike' : ''}">${done ? '\u2713 ' : ''}${escapeHTML(topic.name)}</span>
+      <span class="sc-time">${session.startTime}\u2013${session.endTime}</span>
+    </div>`;
+}
+
+function activityChipHTML(activity){
+  return `
+    <div class="activity-chip"
+         onclick="event.stopPropagation(); openActivityFormModal('${activity.id}')"
+         title="Activiteit \u2014 klik om te bewerken">
+      <span class="ac-name">${escapeHTML(activity.label || 'Activiteit')}</span><br>
+      <span class="ac-time">${activity.startTime}\u2013${activity.endTime}${activity.recurring ? ' \u00b7 herhaalt' : ''}</span>
+    </div>`;
+}
+
+/* =========================================================
+   RENDER: EXAM DETAIL
+   ========================================================= */
+function renderExamDetail(examId){
+  const exam = getExam(examId);
+  const main = document.getElementById('main');
+  if(!exam){
+    main.innerHTML = `<div class="empty-state"><h3>Deze toets bestaat niet (meer)</h3></div>`;
+    return;
+  }
+  const past = examIsPast(exam);
+  const days = daysBetween(todayISO(), exam.date);
+  const progress = examProgress(exam);
+  const doneCount = exam.topics.filter(topicIsDone).length;
+
+  main.innerHTML = `
+    <div class="view-header">
+      <div>
+        <h1 class="view-title">${escapeHTML(exam.subject)}</h1>
+        <div class="view-sub">${past ? 'Deze toets is geweest \u2014 planning blijft zichtbaar ter inspiratie.' : 'Onderwerpen, voortgang en geplande sessies voor deze toets.'}</div>
+      </div>
+      <button class="btn btn-danger btn-sm" onclick="confirmDeleteExam('${exam.id}')">Toets verwijderen</button>
+    </div>
+
+    <div class="exam-header">
+      <div class="exam-color-bar" style="background:${exam.color}"></div>
+      <div class="exam-header-main">
+        <div class="exam-subject">${escapeHTML(exam.subject)}</div>
+        <div class="exam-date-row">
+          <span>${formatDateNL(exam.date)}</span>
+          <button class="btn btn-ghost btn-sm" onclick="editExamField('${exam.id}','subject')">naam</button>
+          <button class="btn btn-ghost btn-sm" onclick="editExamField('${exam.id}','date')">datum</button>
+        </div>
+        <div class="progress-bar-track"><div class="progress-bar-fill" style="width:${Math.round(progress*100)}%;background:${past ? 'var(--ink-faint)' : 'var(--success)'}"></div></div>
+        <div class="progress-bar-label">${doneCount} / ${exam.topics.length} onderwerpen klaar</div>
+      </div>
+      <div class="countdown-chip ${past ? 'past' : ''}">
+        <span class="countdown-num">${Math.abs(days)}</span>
+        <span class="countdown-label">${past ? 'dagen geleden' : (days === 0 ? 'vandaag' : 'dagen te gaan')}</span>
+      </div>
+    </div>
+
+    <form class="topic-form" onsubmit="return handleAddTopic(event, '${exam.id}')">
+      <div style="flex:1;min-width:220px;">
+        <label class="field-label">Nieuw onderwerp</label>
+        <input type="text" id="new-topic-name" placeholder="bijv. Evenwichten" required>
+      </div>
+      <button type="submit" class="btn btn-primary">+ Toevoegen</button>
+    </form>
+
+    <div class="topic-list" id="topic-list">
+      ${exam.topics.length ? exam.topics.map(t => topicRowHTML(t, exam)).join('') : '<div class="bucket-empty">Nog geen onderwerpen toegevoegd.</div>'}
+    </div>
+  `;
+}
+
+function topicRowHTML(topic, exam){
+  const done = topicIsDone(topic);
+  const expanded = expandedTopicId === topic.id;
+  const sessions = sessionsForTopic(topic.id).sort((a, b) => (a.date + a.startTime).localeCompare(b.date + b.startTime));
+  return `
+    <div class="topic-row ${done ? 'done' : ''} ${expanded ? 'expanded' : ''}" data-topic="${topic.id}">
+      <div class="topic-row-top" onclick="toggleTopicExpand('${topic.id}')">
+        <span class="chev">\u25b8</span>
+        <span class="topic-row-name ${done ? 'done-strike' : ''}">${done ? '\u2713 ' : ''}${escapeHTML(topic.name)}</span>
+        <span class="topic-row-meta">${sessions.length} sessie${sessions.length === 1 ? '' : 's'}</span>
+      </div>
+      <div class="topic-detail">
+        <label class="quick-done-row">
+          <input type="checkbox" ${done ? 'checked' : ''} onchange="toggleTopicDoneQuick('${topic.id}', this.checked)">
+          Onderwerp is klaar
+        </label>
+        <div class="criteria-list">
+          ${topic.criteria.map(c => `
+            <label class="criteria-item ${c.done ? 'done' : ''}">
+              <input type="checkbox" ${c.done ? 'checked' : ''} onchange="toggleCriterion('${topic.id}','${c.id}')">
+              <span class="crit-label">${escapeHTML(c.label)}</span>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="deleteCriterion('${topic.id}','${c.id}')" title="Verwijderen" aria-label="Criterium verwijderen">\u2715</button>
+            </label>`).join('')}
+        </div>
+        <form class="criteria-add" onsubmit="return handleAddCriterion(event, '${topic.id}')">
+          <input type="text" placeholder="Eigen criterium toevoegen\u2026" required>
+          <button type="submit" class="btn btn-sm">+</button>
+        </form>
+
+        <label class="field-label" style="margin-top:14px;">Geplande sessies</label>
+        <div class="session-list">
+          ${sessions.length ? sessions.map(s => `
+            <div class="session-list-item">
+              <span class="sli-when">${formatDateShort(s.date)} \u00b7 ${s.startTime}\u2013${s.endTime}</span>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="openSessionModal({mode:'edit', sessionId:'${s.id}'})">bewerken</button>
+            </div>`).join('') : '<div class="session-list-empty">Nog geen sessies ingepland.</div>'}
+        </div>
+
+        <div class="topic-detail-actions">
+          <button type="button" class="btn btn-sm" onclick="openSessionModal({mode:'new', topicId:'${topic.id}', date:'${todayISO()}'})">+ Sessie inplannen</button>
+          <button class="btn btn-danger btn-sm" onclick="confirmDeleteTopic('${topic.id}')">Onderwerp verwijderen</button>
+        </div>
+      </div>
+    </div>`;
+}
+function toggleTopicExpand(topicId){
+  expandedTopicId = (expandedTopicId === topicId) ? null : topicId;
+  renderMain();
+}
+
+/* =========================================================
+   DRAG AND DROP + CLICK-TO-PLACE
+   ========================================================= */
+function onDragStart(e, kind, id){
+  draggingPayload = { kind, id };
+  e.dataTransfer.setData('text/plain', JSON.stringify(draggingPayload));
+  e.dataTransfer.effectAllowed = 'move';
+}
+function readDragPayload(e){
+  try{
+    const raw = e.dataTransfer.getData('text/plain');
+    if(raw) return JSON.parse(raw);
+  }catch(err){ /* fall through to in-memory payload */ }
+  return draggingPayload;
+}
+function onDayDragOver(e){ e.preventDefault(); e.currentTarget.classList.add('dragover'); }
+function onDayDragLeave(e){ e.currentTarget.classList.remove('dragover'); }
+function onDayDrop(e, iso){
+  e.preventDefault();
+  e.currentTarget.classList.remove('dragover');
+  const payload = readDragPayload(e);
+  draggingPayload = null;
+  if(!payload) return;
+  if(payload.kind === 'topic'){
+    openSessionModal({ mode: 'new', topicId: payload.id, date: iso });
+  }else if(payload.kind === 'session'){
+    moveSessionToDate(payload.id, iso);
+  }
+}
+function onBucketDragOver(e){ e.preventDefault(); }
+function onBucketDrop(e){
+  e.preventDefault();
+  const payload = readDragPayload(e);
+  draggingPayload = null;
+  if(!payload) return;
+  if(payload.kind === 'session'){ deleteSession(payload.id, true); }
+}
+
+function onTopicChipClick(topicId){
+  selectedTopicId = (selectedTopicId === topicId) ? null : topicId;
+  renderMain();
+}
+function onDayClick(iso){
+  if(!selectedTopicId) return;
+  const topicId = selectedTopicId;
+  selectedTopicId = null;
+  openSessionModal({ mode: 'new', topicId, date: iso });
+}
+function onBucketClick(e){
+  if(e.target.closest('.topic-chip')) return;
+  if(selectedTopicId){ selectedTopicId = null; renderMain(); }
+}
+
+/* =========================================================
+   SESSIONS: plan / edit / move / delete
+   ========================================================= */
+function openSessionModal({ mode, topicId, sessionId, date }){
+  let topic, exam, session = null;
+  if(mode === 'edit'){
+    session = state.sessions.find(s => s.id === sessionId);
+    if(!session){ showToast('Sessie niet gevonden.'); return; }
+    const found = getTopic(session.topicId);
+    if(!found){ showToast('Onderwerp niet gevonden.'); return; }
+    topic = found.topic; exam = found.exam;
+  }else{
+    const found = getTopic(topicId);
+    if(!found){ showToast('Onderwerp niet gevonden.'); return; }
+    topic = found.topic; exam = found.exam;
+  }
+  const d = session ? session.date : (date || todayISO());
+  const st = session ? session.startTime : suggestStartTime();
+  const et = session ? session.endTime : suggestEndTime(st);
+  const done = topicIsDone(topic);
+
+  openModal(`
+    <h2>${mode === 'edit' ? 'Sessie bewerken' : 'Sessie inplannen'}</h2>
+    <div class="modal-context"><span class="nav-dot" style="background:${exam.color};display:inline-block;margin-right:6px;"></span>${escapeHTML(exam.subject)} \u2014 ${escapeHTML(topic.name)}</div>
+    <form onsubmit="return handleSaveSession(event, '${mode}', ${session ? `'${session.id}'` : 'null'}, '${topic.id}')">
+      <div class="modal-field">
+        <label class="field-label">Datum</label>
+        <input type="date" id="session-date-input" value="${d}" required style="width:100%;">
+      </div>
+      <div class="modal-row">
+        <div class="modal-field">
+          <label class="field-label">Begintijd</label>
+          <input type="time" id="session-start-input" value="${st}" required style="width:100%;">
+        </div>
+        <div class="modal-field">
+          <label class="field-label">Eindtijd</label>
+          <input type="time" id="session-end-input" value="${et}" required style="width:100%;">
+        </div>
+      </div>
+      <label class="quick-done-row">
+        <input type="checkbox" ${done ? 'checked' : ''} onchange="toggleTopicDoneQuick('${topic.id}', this.checked)">
+        Onderwerp \u201c${escapeHTML(topic.name)}\u201d is klaar
+      </label>
+      <div class="modal-actions split">
+        <div>${session ? `<button type="button" class="btn btn-danger btn-sm" onclick="deleteSessionFromModal('${session.id}')">Sessie verwijderen</button>` : '<span></span>'}</div>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn" onclick="closeModal()">Annuleren</button>
+          <button type="submit" class="btn btn-primary">${session ? 'Opslaan' : 'Inplannen'}</button>
+        </div>
+      </div>
+    </form>
+  `);
+}
+function handleSaveSession(e, mode, sessionId, topicId){
+  e.preventDefault();
+  const date = document.getElementById('session-date-input').value;
+  const start = document.getElementById('session-start-input').value;
+  const end = document.getElementById('session-end-input').value;
+  if(!date || !start || !end) return false;
+  if(durationMinutes(start, end) <= 0){
+    showToast('Eindtijd moet na begintijd liggen.');
+    return false;
+  }
+  if(mode === 'edit'){
+    const session = state.sessions.find(s => s.id === sessionId);
+    if(session){ session.date = date; session.startTime = start; session.endTime = end; }
+  }else{
+    state.sessions.push({ id: uid('sess'), topicId, date, startTime: start, endTime: end });
+  }
+  saveState();
+  closeModal();
+  renderApp();
+  showToast(mode === 'edit' ? 'Sessie bijgewerkt' : 'Sessie ingepland');
+  return false;
+}
+function deleteSessionFromModal(sessionId){
+  if(!confirm('Deze sessie verwijderen?')) return;
+  state.sessions = state.sessions.filter(s => s.id !== sessionId);
+  saveState();
+  closeModal();
+  renderApp();
+  showToast('Sessie verwijderd');
+}
+function deleteSession(sessionId, silent){
+  state.sessions = state.sessions.filter(s => s.id !== sessionId);
+  saveState();
+  renderApp();
+  if(!silent) showToast('Sessie verwijderd');
+  else showToast('Sessie teruggelegd bij de onderwerpen');
+}
+function moveSessionToDate(sessionId, iso){
+  const session = state.sessions.find(s => s.id === sessionId);
+  if(!session) return;
+  session.date = iso;
+  saveState();
+  renderApp();
+  showToast('Sessie verplaatst');
+}
+function toggleTopicDoneQuick(topicId, makeDone){
+  const found = getTopic(topicId);
+  if(!found) return;
+  found.topic.criteria.forEach(c => { c.done = makeDone; });
+  saveState();
+  renderMain();
+  renderSidebar();
+}
+
+/* =========================================================
+   CRUD: EXAMS
+   ========================================================= */
+function openAddExamModal(){
+  openModal(`
+    <h2>Nieuwe toets</h2>
+    <form onsubmit="return handleAddExam(event)">
+      <div class="modal-field">
+        <label class="field-label">Vak / toets</label>
+        <input type="text" id="exam-subject-input" placeholder="bijv. Scheikunde SE3" required style="width:100%;">
+      </div>
+      <div class="modal-field">
+        <label class="field-label">Datum</label>
+        <input type="date" id="exam-date-input" value="${todayISO()}" required style="width:100%;">
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" onclick="closeModal()">Annuleren</button>
+        <button type="submit" class="btn btn-primary">Toets toevoegen</button>
+      </div>
+    </form>
+  `);
+  setTimeout(() => document.getElementById('exam-subject-input')?.focus(), 30);
+}
+function handleAddExam(e){
+  e.preventDefault();
+  const subject = document.getElementById('exam-subject-input').value.trim();
+  const date = document.getElementById('exam-date-input').value;
+  if(!subject || !date) return false;
+  const exam = { id: uid('exam'), subject, date, color: nextColor(), topics: [] };
+  state.exams.push(exam);
+  saveState();
+  closeModal();
+  currentView = exam.id;
+  renderApp();
+  showToast(`Toets "${subject}" toegevoegd`);
+  return false;
+}
+function confirmDeleteExam(examId){
+  const exam = getExam(examId);
+  if(!exam) return;
+  if(!confirm(`Weet je zeker dat je "${exam.subject}" wilt verwijderen? Alle onderwerpen en geplande sessies hiervan gaan mee verloren.`)) return;
+  const topicIds = new Set(exam.topics.map(t => t.id));
+  state.sessions = state.sessions.filter(s => !topicIds.has(s.topicId));
+  state.exams = state.exams.filter(e => e.id !== examId);
+  saveState();
+  currentView = 'overzicht';
+  renderApp();
+  showToast('Toets verwijderd');
+}
+function editExamField(examId, field){
+  const exam = getExam(examId);
+  if(!exam) return;
+  if(field === 'subject'){
+    const val = prompt('Naam van vak/toets:', exam.subject);
+    if(val && val.trim()){ exam.subject = val.trim(); }
+  }else if(field === 'date'){
+    const val = prompt('Nieuwe datum (JJJJ-MM-DD):', exam.date);
+    if(val && /^\d{4}-\d{2}-\d{2}$/.test(val.trim())){ exam.date = val.trim(); }
+    else if(val){ showToast('Ongeldige datum \u2014 gebruik JJJJ-MM-DD'); return; }
+  }
+  saveState();
+  renderApp();
+}
+
+/* =========================================================
+   CRUD: TOPICS
+   ========================================================= */
+function handleAddTopic(e, examId){
+  e.preventDefault();
+  const exam = getExam(examId);
+  if(!exam) return false;
+  const nameInput = document.getElementById('new-topic-name');
+  const name = nameInput.value.trim();
+  if(!name) return false;
+  const topic = {
+    id: uid('topic'),
+    name,
+    criteria: DEFAULT_CRITERIA.map(label => ({ id: uid('crit'), label, done:false }))
+  };
+  exam.topics.push(topic);
+  saveState();
+  renderMain();
+  renderSidebar();
+  nameInput.value = '';
+  nameInput.focus();
+  return false;
+}
+function confirmDeleteTopic(topicId){
+  const found = getTopic(topicId);
+  if(!found) return;
+  if(!confirm(`Onderwerp "${found.topic.name}" verwijderen? Geplande sessies hiervan worden ook verwijderd.`)) return;
+  found.exam.topics = found.exam.topics.filter(t => t.id !== topicId);
+  state.sessions = state.sessions.filter(s => s.topicId !== topicId);
+  if(expandedTopicId === topicId) expandedTopicId = null;
+  saveState();
+  renderMain();
+  renderSidebar();
+}
+
+/* =========================================================
+   CRUD: CRITERIA
+   ========================================================= */
+function toggleCriterion(topicId, critId){
+  const found = getTopic(topicId);
+  if(!found) return;
+  const c = found.topic.criteria.find(c => c.id === critId);
+  if(!c) return;
+  c.done = !c.done;
+  saveState();
+  renderMain();
+  renderSidebar();
+}
+function deleteCriterion(topicId, critId){
+  const found = getTopic(topicId);
+  if(!found) return;
+  found.topic.criteria = found.topic.criteria.filter(c => c.id !== critId);
+  saveState();
+  renderMain();
+  renderSidebar();
+}
+function handleAddCriterion(e, topicId){
+  e.preventDefault();
+  const input = e.target.querySelector('input');
+  const label = input.value.trim();
+  if(!label) return false;
+  const found = getTopic(topicId);
+  if(!found) return false;
+  found.topic.criteria.push({ id: uid('crit'), label, done:false });
+  saveState();
+  renderMain();
+  return false;
+}
+
+/* =========================================================
+   ACTIVITIES (with optional weekly recurrence)
+   ========================================================= */
+function openActivitiesModal(){ renderActivitiesModalContent(); }
+function renderActivitiesModalContent(){
+  const sorted = [...state.activities].sort((a, b) => a.date.localeCompare(b.date));
+  openModal(`
+    <h2>Activiteiten</h2>
+    <p style="font-size:0.82rem;color:var(--ink-soft);margin-top:-2px;">Andere dingen die je inplant naast leren \u2014 sport, werk, etc. Kan eenmalig of wekelijks herhalend.</p>
+    <button class="btn btn-primary btn-sm" style="margin-top:8px;" onclick="openActivityFormModal(null)">+ Nieuwe activiteit</button>
+    <div style="margin-top:14px;max-height:260px;overflow-y:auto;">
+      ${sorted.length ? sorted.map(a => `
+        <div class="activity-row">
+          <div class="ar-main">
+            <div>${escapeHTML(a.label || 'Activiteit')}</div>
+            <div class="ar-when">${formatDateShort(a.date)} \u00b7 ${a.startTime}\u2013${a.endTime}${a.recurring ? ' \u00b7 wekelijks' : ''}</div>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="openActivityFormModal('${a.id}')">bewerken</button>
+        </div>`).join('') : '<div class="bucket-empty">Nog geen activiteiten toegevoegd.</div>'}
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-primary" onclick="closeModal()">Klaar</button>
+    </div>
+  `);
+}
+function openActivityFormModal(activityId){
+  const activity = activityId ? state.activities.find(a => a.id === activityId) : null;
+  const label = activity ? activity.label : '';
+  const date = activity ? activity.date : todayISO();
+  const start = activity ? activity.startTime : '18:00';
+  const end = activity ? activity.endTime : '19:00';
+  const recurring = activity ? activity.recurring : false;
+  const weekdays = activity ? activity.weekdays : [fromISO(date).getDay()];
+  const until = activity && activity.until ? activity.until : '';
+
+  openModal(`
+    <h2>${activity ? 'Activiteit bewerken' : 'Nieuwe activiteit'}</h2>
+    <form onsubmit="return handleSaveActivity(event, ${activity ? `'${activity.id}'` : 'null'})">
+      <div class="modal-field">
+        <label class="field-label">Omschrijving</label>
+        <input type="text" id="activity-label-input" value="${escapeHTML(label)}" placeholder="bijv. Pickleball" required style="width:100%;">
+      </div>
+      <div class="modal-field">
+        <label class="field-label">${recurring ? 'Eerste datum' : 'Datum'}</label>
+        <input type="date" id="activity-date-input" value="${date}" required style="width:100%;">
+      </div>
+      <div class="modal-row">
+        <div class="modal-field">
+          <label class="field-label">Begintijd</label>
+          <input type="time" id="activity-start-input" value="${start}" required style="width:100%;">
+        </div>
+        <div class="modal-field">
+          <label class="field-label">Eindtijd</label>
+          <input type="time" id="activity-end-input" value="${end}" required style="width:100%;">
+        </div>
+      </div>
+      <label class="quick-done-row">
+        <input type="checkbox" id="activity-recurring-input" ${recurring ? 'checked' : ''} onchange="onActivityRecurringToggle(this.checked)">
+        Wekelijks herhalend
+      </label>
+      <div id="activity-recurring-fields" style="${recurring ? '' : 'display:none;'}">
+        <div class="modal-field">
+          <label class="field-label">Op welke dagen</label>
+          <div class="weekday-picker">
+            ${WEEKDAY_PICKER.map(wd => `
+              <label><input type="checkbox" value="${wd.val}" ${weekdays.includes(wd.val) ? 'checked' : ''}><span>${wd.label}</span></label>`).join('')}
+          </div>
+        </div>
+        <div class="modal-field">
+          <label class="field-label">Tot en met (optioneel)</label>
+          <input type="date" id="activity-until-input" value="${until}" style="width:100%;">
+        </div>
+      </div>
+      <div class="modal-actions split">
+        <div>${activity ? `<button type="button" class="btn btn-danger btn-sm" onclick="deleteActivity('${activity.id}')">Verwijderen</button>` : '<span></span>'}</div>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn" onclick="openActivitiesModal()">Terug</button>
+          <button type="submit" class="btn btn-primary">Opslaan</button>
+        </div>
+      </div>
+    </form>
+  `);
+}
+function onActivityRecurringToggle(checked){
+  const el = document.getElementById('activity-recurring-fields');
+  if(el) el.style.display = checked ? '' : 'none';
+}
+function handleSaveActivity(e, activityId){
+  e.preventDefault();
+  const label = document.getElementById('activity-label-input').value.trim();
+  const date = document.getElementById('activity-date-input').value;
+  const start = document.getElementById('activity-start-input').value;
+  const end = document.getElementById('activity-end-input').value;
+  const recurring = document.getElementById('activity-recurring-input').checked;
+  if(!date || !start || !end) return false;
+  if(durationMinutes(start, end) <= 0){ showToast('Eindtijd moet na begintijd liggen.'); return false; }
+  let weekdays = [];
+  let until = null;
+  if(recurring){
+    weekdays = [...document.querySelectorAll('#activity-recurring-fields .weekday-picker input:checked')].map(el => Number(el.value));
+    if(weekdays.length === 0) weekdays = [fromISO(date).getDay()];
+    const untilVal = document.getElementById('activity-until-input').value;
+    until = untilVal || null;
+  }
+  if(activityId){
+    const activity = state.activities.find(a => a.id === activityId);
+    if(activity){ Object.assign(activity, { label, date, startTime: start, endTime: end, recurring, weekdays, until }); }
+  }else{
+    state.activities.push({ id: uid('act'), label, date, startTime: start, endTime: end, recurring, weekdays, until });
+  }
+  saveState();
+  renderMain();
+  openActivitiesModal();
+  showToast('Activiteit opgeslagen');
+  return false;
+}
+function deleteActivity(activityId){
+  if(!confirm('Deze activiteit verwijderen?')) return;
+  state.activities = state.activities.filter(a => a.id !== activityId);
+  saveState();
+  renderMain();
+  openActivitiesModal();
+}
+
+/* =========================================================
+   EXPORT / IMPORT
+   ========================================================= */
+function exportData(){
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `examenplanner-export-${todayISO()}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast('Planning ge\u00ebxporteerd');
+}
+document.getElementById('import-file-input').addEventListener('change', function(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(evt){
+    try{
+      const parsed = JSON.parse(evt.target.result);
+      if(!parsed || !Array.isArray(parsed.exams)){
+        showToast('Dit bestand lijkt geen geldige planning te zijn.');
+        return;
+      }
+      if(!confirm('Importeren overschrijft je huidige planning in deze browser. Doorgaan?')) return;
+      if(!Array.isArray(parsed.sessions)) parsed.sessions = [];
+      if(!Array.isArray(parsed.activities)) parsed.activities = [];
+      state = parsed;
+      saveState();
+      currentView = 'overzicht';
+      renderApp();
+      showToast('Planning ge\u00efmporteerd');
+    }catch(err){
+      console.error(err);
+      showToast('Kon dit bestand niet lezen \u2014 is het een geldig JSON-exportbestand?');
+    }finally{
+      e.target.value = '';
+    }
+  };
+  reader.readAsText(file);
+});
+
+/* =========================================================
+   INIT
+   ========================================================= */
+renderApp();
+</script>
+</body>
+</html>
