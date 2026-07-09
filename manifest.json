@@ -2,7 +2,7 @@
   "name": "Examenplanner",
   "short_name": "Examenplanner",
   "description": "Studieplanning voor examens en toetsen \u2014 onderwerpen, sessies en voortgang per vak.",
-  "start_url": "./examenplanner.html",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
