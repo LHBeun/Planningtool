@@ -1,8 +1,10 @@
 // Examenplanner service worker
-// Bump CACHE_NAME (e.g. v1 -> v2) whenever you update index.html
-// so installed devices pick up the new version instead of serving a stale copy.
-const CACHE_NAME = 'examenplanner-cache-v1';
+// De pagina zelf (index.html) wordt "network-first" geladen: met internet krijg je
+// altijd meteen de nieuwste versie, zonder internet de bewaarde kopie.
+// Iconen en manifest gaan "cache-first". Verhoog CACHE_NAME als je iconen wijzigt.
+const CACHE_NAME = 'examenplanner-cache-v2';
 const APP_SHELL = [
+  './',
   './index.html',
   './manifest.json',
   './icon-192.png',
@@ -30,20 +32,38 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// Cache-first, refresh-in-background: instant + offline-capable, and each
-// visit quietly updates the cache so the *next* load has the latest version.
+function isPageRequest(request){
+  return request.mode === 'navigate' || request.url.endsWith('.html') || request.url.endsWith('/');
+}
+
 self.addEventListener('fetch', (event) => {
-  if(event.request.method !== 'GET') return;
-  event.respondWith(
-    caches.match(event.request).then((cached) => {
-      const networkFetch = fetch(event.request).then((response) => {
+  const request = event.request;
+  if(request.method !== 'GET') return;
+
+  if(isPageRequest(request)){
+    // network-first
+    event.respondWith(
+      fetch(request).then((response) => {
         if(response && response.status === 200){
           const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
         }
         return response;
-      }).catch(() => cached);
-      return cached || networkFetch;
-    })
+      }).catch(() =>
+        caches.match(request).then((cached) => cached || caches.match('./index.html'))
+      )
+    );
+    return;
+  }
+
+  // cache-first voor de rest
+  event.respondWith(
+    caches.match(request).then((cached) => cached || fetch(request).then((response) => {
+      if(response && response.status === 200){
+        const copy = response.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+      }
+      return response;
+    }))
   );
 });
