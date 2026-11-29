@@ -33,6 +33,9 @@
     --success-soft:#E3F1E7;
     --activity-bg:#EFECE3;
     --activity-border:#B9B2A0;
+    --warn:#C77700;
+    --warn-soft:#FDF3E1;
+    --warn-ink:#8A5300;
     --radius:6px;
     --font-display:Georgia,'Iowan Old Style','Palatino Linotype','Book Antiqua',serif;
     --font-body:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
@@ -166,7 +169,7 @@
   .session-chip[draggable=true]{cursor:grab;}
   .session-chip:active{cursor:grabbing;}
   .session-chip.done{opacity:0.62;}
-  .session-chip .sc-time{font-family:var(--font-mono);font-size:0.65rem;opacity:0.75;display:flex;justify-content:space-between;gap:4px;}
+  .session-chip .sc-time{font-family:var(--font-mono);font-size:0.65rem;display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;}
   .session-chip .sc-exam{font-size:0.6rem;font-weight:700;letter-spacing:0.02em;opacity:0.75;}
   .session-chip .sc-name{font-weight:600;}
   .session-chip .sc-name.done-strike{text-decoration:line-through;}
@@ -294,18 +297,71 @@
   .empty-state{padding:40px 20px;text-align:center;color:var(--ink-faint);}
   .empty-state h3{font-family:var(--font-display);color:var(--ink-soft);font-weight:400;margin-bottom:6px;}
 
+  /* ---------- Session status ---------- */
+  .session-chip.st-done{background:var(--success-soft);}
+  .session-chip.st-missed{opacity:0.6;}
+  .session-chip.st-missed .sc-name{text-decoration:line-through;}
+  .session-chip.st-open{box-shadow:inset 0 0 0 1px var(--warn);}
+  .status-badge{font-size:0.62rem;font-weight:700;border-radius:10px;padding:1px 6px;white-space:nowrap;}
+  .status-badge.done{background:var(--success);color:#fff;}
+  .status-badge.missed{background:var(--line-strong);color:var(--ink);}
+  .status-badge.open{background:var(--warn);color:#fff;}
+  .status-buttons{display:flex;gap:8px;margin:4px 0 14px;flex-wrap:wrap;}
+  .status-buttons .btn{flex:1;text-align:center;}
+  .status-buttons .btn.chosen-done{background:var(--success);border-color:var(--success);color:#fff;}
+  .status-buttons .btn.chosen-missed{background:var(--ink-soft);border-color:var(--ink-soft);color:#fff;}
+
+  /* ---------- Warnings / banner ---------- */
+  .warn-box{background:var(--warn-soft);border:1px solid var(--warn);border-radius:var(--radius);padding:10px 14px;margin-bottom:16px;font-size:0.85rem;}
+  .warn-box ul{margin:4px 0 0;padding-left:18px;}
+  .warn-box li{margin:2px 0;}
+  .warn-box strong{color:var(--warn-ink);}
+  .banner{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap;background:var(--accent-soft);border:1px solid var(--accent);border-radius:var(--radius);padding:10px 14px;margin-bottom:16px;font-size:0.85rem;}
+  .stats-row{display:flex;gap:10px;flex-wrap:wrap;margin:-8px 0 18px;}
+  .stat{background:var(--bg-soft);border:1px solid var(--line);border-radius:var(--radius);padding:8px 12px;min-width:110px;}
+  .stat b{font-family:var(--font-mono);font-size:1.2rem;display:block;}
+  .stat span{font-size:0.7rem;color:var(--ink-soft);text-transform:uppercase;letter-spacing:0.05em;}
+
+  /* ---------- Agenda list ---------- */
+  .agenda{display:flex;flex-direction:column;gap:12px;}
+  .agenda-day{border:1px solid var(--line);border-radius:var(--radius);background:var(--bg);overflow:hidden;}
+  .agenda-day.today{border-color:var(--accent);}
+  .agenda-day-head{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:var(--bg-soft);font-size:0.82rem;font-weight:700;gap:8px;}
+  .agenda-day.today .agenda-day-head{background:var(--accent-soft);color:var(--accent);}
+  .agenda-day-body{display:flex;flex-direction:column;gap:6px;padding:8px 10px;}
+  .agenda-day-body .session-chip,.agenda-day-body .activity-chip{font-size:0.86rem;padding:8px 10px;}
+  .agenda-exam{border-radius:5px;padding:8px 10px;font-size:0.86rem;font-weight:700;color:#fff;}
+  .agenda-empty{font-size:0.8rem;color:var(--ink-faint);font-style:italic;}
+  .agenda-section-title{font-family:var(--font-display);font-size:1.05rem;margin:4px 0 0;}
+  .cal-exam{border-radius:4px;padding:3px 6px;font-size:0.7rem;font-weight:700;color:#fff;}
+  select{font-family:var(--font-body);font-size:0.86rem;padding:8px 10px;border:1px solid var(--line-strong);border-radius:var(--radius);background:var(--bg);color:var(--ink);width:100%;}
+
+  .credit{font-size:0.68rem;color:var(--ink-faint);padding:4px 4px 0;}
+  .more-toggle{display:none;}
+
   /* ---------- Responsive ---------- */
   @media (max-width:820px){
     #app{flex-direction:column;}
-    #sidebar{width:100%;flex:none;flex-direction:row;flex-wrap:wrap;border-right:none;border-bottom:1px solid var(--line);}
-    .sidebar-bottom{margin-top:0;border-top:none;flex-direction:row;flex-wrap:wrap;}
-    #main{padding:20px 16px;}
+    #sidebar{width:100%;flex:none;border-right:none;border-bottom:1px solid var(--line);padding:12px 14px;gap:10px;}
+    .sidebar-top{display:flex;align-items:center;gap:10px;}
+    .sidebar-top .brand{flex:1;}
+    .sidebar-top .btn-primary{width:auto;}
+    .nav-scroll{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;}
+    .nav-scroll .nav-section{flex-direction:row;gap:6px;}
+    .nav-scroll .nav-heading{display:none;}
+    .nav-scroll .nav-item{white-space:nowrap;border-color:var(--line);background:var(--bg);}
+    .nav-scroll .archive-toggle{white-space:nowrap;}
+    .more-toggle{display:inline-block;}
+    .sidebar-bottom{display:none;margin-top:0;flex-direction:row;flex-wrap:wrap;}
+    .sidebar-bottom.open{display:flex;}
+    #main{padding:18px 14px;}
     .calendar-grid.week{grid-template-columns:repeat(7,minmax(96px,1fr));overflow-x:auto;}
+    .view-title{font-size:1.4rem;}
   }
 
   /* ---------- Print ---------- */
   @media print{
-    #sidebar,.view-header .toggle-group,.calendar-nav,.btn,.topic-form,.criteria-add,#toast-root{display:none !important;}
+    #sidebar,.view-header .toggle-group,.calendar-nav,.btn,.topic-form,.criteria-add,#toast-root,.banner{display:none !important;}
     body{background:#fff;}
     #main{padding:0;}
     .cal-day{min-height:100px;}
@@ -340,11 +396,16 @@ if('serviceWorker' in navigator){
    ========================================================= */
 const STORAGE_KEY = 'examenplanner-v2';
 const SUBJECT_PALETTE = ['#4C6EF5','#F76707','#2F9E44','#E64980','#7048E8','#F59F00','#0CA678','#E03131','#1098AD','#9C36B5'];
+// Criteria als zelftoets: wat heb je gedaan om te checken dat je het beheerst?
 const DEFAULT_CRITERIA = [
-  'Kan het reproduceren',
-  'Kan examenopgaven maken',
-  'Kan het in eigen woorden uitleggen'
+  'Ik heb de begrippen opgeschreven zonder boek',
+  'Ik heb examenopgaven gemaakt en nagekeken',
+  'Ik heb het aan iemand uitgelegd'
 ];
+const BACKUP_REMINDER_DAYS = 14;   // herinnering om een back-up te maken
+const CRAM_WINDOW_DAYS = 2;        // "alles in de laatste 2 dagen" = stampen
+const NO_SESSION_WARN_DAYS = 7;    // onderwerp zonder sessie terwijl toets binnen 7 dagen is
+const MOBILE_QUERY = '(max-width:820px)';
 const WEEKDAY_LABELS = ['Ma','Di','Wo','Do','Vr','Za','Zo'];
 const WEEKDAY_PICKER = [
   {val:1,label:'Ma'},{val:2,label:'Di'},{val:3,label:'Wo'},{val:4,label:'Do'},
@@ -389,10 +450,16 @@ function formatDateShort(iso){
   const d = fromISO(iso);
   return `${d.getDate()} ${MONTH_LABELS[d.getMonth()].slice(0,3)}`;
 }
+// Escapet ook aanhalingstekens, zodat het veilig is binnen attributen (value="", title="").
 function escapeHTML(str){
-  const div = document.createElement('div');
-  div.textContent = str == null ? '' : String(str);
-  return div.innerHTML;
+  return (str == null ? '' : String(str))
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function isMobile(){ return window.matchMedia(MOBILE_QUERY).matches; }
+function nowMinutes(){ const d = new Date(); return d.getHours() * 60 + d.getMinutes(); }
+function weekdayLong(iso){
+  return ['zondag','maandag','dinsdag','woensdag','donderdag','vrijdag','zaterdag'][fromISO(iso).getDay()];
 }
 function clamp(n, min, max){ return Math.max(min, Math.min(max, n)); }
 function timeToMinutes(t){
@@ -414,21 +481,49 @@ function suggestEndTime(start){ return minutesToTime(timeToMinutes(start) + 30);
    STATE
    ========================================================= */
 function defaultState(){
-  return { exams: [], sessions: [], activities: [] };
+  return { exams: [], sessions: [], activities: [], meta: {} };
+}
+// Maakt een (geïmporteerde of oude) planning compleet, zodat ontbrekende velden niets breken.
+function normalizeState(parsed){
+  if(!parsed || !Array.isArray(parsed.exams)) return null;
+  const out = {
+    exams: parsed.exams.filter(e => e && e.id && e.date).map((e, i) => ({
+      id: e.id,
+      subject: String(e.subject || 'Toets'),
+      date: e.date,
+      color: e.color || SUBJECT_PALETTE[i % SUBJECT_PALETTE.length],
+      topics: (Array.isArray(e.topics) ? e.topics : []).filter(t => t && t.id).map(t => ({
+        id: t.id,
+        name: String(t.name || 'Onderwerp'),
+        done: !!t.done,
+        criteria: (Array.isArray(t.criteria) ? t.criteria : []).filter(c => c && c.id)
+          .map(c => ({ id: c.id, label: String(c.label || ''), done: !!c.done }))
+      }))
+    })),
+    sessions: (Array.isArray(parsed.sessions) ? parsed.sessions : [])
+      .filter(s => s && s.id && s.topicId && s.date && s.startTime && s.endTime)
+      .map(s => ({ id: s.id, topicId: s.topicId, date: s.date, startTime: s.startTime, endTime: s.endTime,
+                   status: (s.status === 'done' || s.status === 'missed') ? s.status : null })),
+    activities: (Array.isArray(parsed.activities) ? parsed.activities : [])
+      .filter(a => a && a.id && a.date)
+      .map(a => ({ ...a, weekdays: Array.isArray(a.weekdays) ? a.weekdays : [] })),
+    meta: (parsed.meta && typeof parsed.meta === 'object') ? parsed.meta : {}
+  };
+  return out;
 }
 function loadState(){
   try{
     const raw = localStorage.getItem(STORAGE_KEY);
     if(!raw) return defaultState();
-    const parsed = JSON.parse(raw);
-    if(!parsed || !Array.isArray(parsed.exams)) return defaultState();
-    if(!Array.isArray(parsed.sessions)) parsed.sessions = [];
-    if(!Array.isArray(parsed.activities)) parsed.activities = [];
-    return parsed;
+    return normalizeState(JSON.parse(raw)) || defaultState();
   }catch(e){
     console.error('Kon planning niet laden, begin opnieuw.', e);
     return defaultState();
   }
+}
+// Vraag de browser om de opslag niet zomaar op te ruimen (vooral belangrijk op iPhone).
+if(navigator.storage && navigator.storage.persist){
+  navigator.storage.persisted().then(p => { if(!p) navigator.storage.persist(); }).catch(() => {});
 }
 function saveState(){
   try{
@@ -451,7 +546,8 @@ function getTopic(topicId){
   return null;
 }
 function topicIsDone(topic){
-  return topic.criteria.length > 0 && topic.criteria.every(c => c.done);
+  if(topic.criteria.length === 0) return !!topic.done;
+  return topic.criteria.every(c => c.done);
 }
 function examProgress(exam){
   if(exam.topics.length === 0) return 0;
@@ -476,12 +572,73 @@ function activityOccursOn(activity, iso){
   return activity.weekdays.includes(fromISO(iso).getDay());
 }
 function activitiesOnDate(iso){ return state.activities.filter(a => activityOccursOn(a, iso)); }
+function examsOnDate(iso){ return state.exams.filter(e => e.date === iso); }
+
+/* ---- sessiestatus: gepland -> (na afloop) af te vinken -> gedaan / niet gedaan ---- */
+function sessionEnded(s){
+  const today = todayISO();
+  if(s.date < today) return true;
+  if(s.date > today) return false;
+  return timeToMinutes(s.endTime) <= nowMinutes();
+}
+function sessionStatus(s){
+  if(s.status === 'done') return 'done';
+  if(s.status === 'missed') return 'missed';
+  return sessionEnded(s) ? 'open' : 'planned';
+}
+function sessionsToCheck(){
+  return state.sessions.filter(s => sessionStatus(s) === 'open' && getTopic(s.topicId))
+    .sort((a, b) => (a.date + a.startTime).localeCompare(b.date + b.startTime));
+}
+function examSessions(exam){
+  const ids = new Set(exam.topics.map(t => t.id));
+  return state.sessions.filter(s => ids.has(s.topicId));
+}
+function examStats(exam){
+  const list = examSessions(exam);
+  const count = st => list.filter(s => sessionStatus(s) === st).length;
+  return { total: list.length, done: count('done'), missed: count('missed'), open: count('open'), planned: count('planned') };
+}
+
+/* ---- seintjes over spreiding (alleen waarschuwen, nooit blokkeren) ---- */
+function examWarnings(exam){
+  if(examIsPast(exam)) return [];
+  const out = [];
+  const list = examSessions(exam).filter(s => sessionStatus(s) !== 'missed');
+  const after = list.filter(s => s.date >= exam.date);
+  if(after.length){
+    out.push(`${after.length} sessie${after.length === 1 ? ' ligt' : 's liggen'} op of na de toetsdatum. Leren na de toets helpt niet meer voor deze toets.`);
+  }
+  const before = list.filter(s => s.date < exam.date);
+  if(before.length >= 2){
+    const cramStart = toISO(addDays(fromISO(exam.date), -CRAM_WINDOW_DAYS));
+    if(before.every(s => s.date >= cramStart)){
+      out.push(`Al je sessies zitten in de laatste ${CRAM_WINDOW_DAYS} dagen voor de toets. Je onthoudt meer als je het spreidt over meer dagen.`);
+    }
+  }
+  const daysLeft = daysBetween(todayISO(), exam.date);
+  if(daysLeft <= NO_SESSION_WARN_DAYS){
+    const empty = exam.topics.filter(t => !topicIsDone(t) &&
+      !sessionsForTopic(t.id).some(s => sessionStatus(s) !== 'missed' && s.date < exam.date));
+    if(empty.length){
+      out.push(`Nog niet ingepland terwijl de toets ${daysLeft === 0 ? 'vandaag' : `over ${daysLeft} dag${daysLeft === 1 ? '' : 'en'}`} is: ${empty.map(t => escapeHTML(t.name)).join(', ')}.`);
+    }
+  }
+  return out;
+}
+function warningsBoxHTML(exam){
+  const w = examWarnings(exam);
+  if(!w.length) return '';
+  return `<div class="warn-box"><strong>Let op bij je planning</strong><ul>${w.map(x => `<li>${x}</li>`).join('')}</ul></div>`;
+}
 
 /* =========================================================
    APP / VIEW STATE (not persisted)
    ========================================================= */
 let currentView = 'overzicht'; // 'overzicht' | examId
-let calendarMode = 'week';     // 'week' | 'month'
+let calendarMode = isMobile() ? 'list' : 'week'; // 'list' | 'week' | 'month'
+let moreOpen = false;          // "Meer"-menu op telefoon
+let backupBannerHidden = false;
 let calendarAnchor = new Date();
 let selectedTopicId = null;    // click-to-place fallback
 let expandedTopicId = null;
@@ -540,18 +697,22 @@ function renderSidebar(){
   };
 
   let html = `
-    <div class="brand">Examenplanner<small>studieplanning</small></div>
+    <div class="sidebar-top">
+      <div class="brand">Examenplanner<small>studieplanning</small></div>
+      <button class="btn btn-sm more-toggle" onclick="toggleMore()" aria-expanded="${moreOpen}">Meer ${moreOpen ? '▴' : '▾'}</button>
+    </div>
     <button class="btn btn-primary btn-block" onclick="openAddExamModal()">+ Nieuwe toets</button>
-    <nav class="nav-section">
-      <div class="nav-item ${currentView === 'overzicht' ? 'active' : ''}" onclick="setView('overzicht')">
-        <span class="nav-dot" style="background:var(--ink-faint)"></span>
-        <span class="nav-item-label">Totaaloverzicht</span>
-      </div>
-    </nav>
-    <div class="nav-section">
-      <div class="nav-heading">Toetsen</div>
-      ${upcoming.length ? upcoming.map(e => examItem(e, false)).join('') : '<div class="bucket-empty" style="padding:4px 8px;">Nog geen toetsen</div>'}
-    </div>`;
+    <div class="nav-scroll">
+      <nav class="nav-section">
+        <div class="nav-item ${currentView === 'overzicht' ? 'active' : ''}" onclick="setView('overzicht')">
+          <span class="nav-dot" style="background:var(--ink-faint)"></span>
+          <span class="nav-item-label">Overzicht</span>
+        </div>
+      </nav>
+      <div class="nav-section">
+        <div class="nav-heading">Toetsen</div>
+        ${upcoming.length ? upcoming.map(e => examItem(e, false)).join('') : '<div class="bucket-empty" style="padding:4px 8px;">Nog geen toetsen</div>'}
+      </div>`;
 
   if(past.length){
     html += `
@@ -562,16 +723,19 @@ function renderSidebar(){
   }
 
   html += `
-    <div class="sidebar-bottom">
+    </div>
+    <div class="sidebar-bottom ${moreOpen ? 'open' : ''}">
       <button class="btn" onclick="openActivitiesModal()">Activiteiten beheren</button>
-      <button class="btn" onclick="exportData()">Exporteren (JSON)</button>
-      <button class="btn" onclick="document.getElementById('import-file-input').click()">Importeren (JSON)</button>
+      <button class="btn" onclick="exportData()">Back-up maken (exporteren)</button>
+      <button class="btn" onclick="document.getElementById('import-file-input').click()">Back-up terugzetten (importeren)</button>
+      <div class="credit">L.H. Beun</div>
     </div>`;
 
   document.getElementById('sidebar').innerHTML = html;
 }
 function toggleArchive(){ archiveOpen = !archiveOpen; renderSidebar(); }
-function setView(view){ currentView = view; expandedTopicId = null; selectedTopicId = null; renderApp(); }
+function toggleMore(){ moreOpen = !moreOpen; renderSidebar(); }
+function setView(view){ currentView = view; expandedTopicId = null; selectedTopicId = null; moreOpen = false; renderApp(); window.scrollTo(0, 0); }
 
 /* =========================================================
    RENDER: MAIN DISPATCH
@@ -586,35 +750,153 @@ function renderMain(){
    ========================================================= */
 function renderOverzicht(){
   const main = document.getElementById('main');
+  const isList = calendarMode === 'list';
   main.innerHTML = `
     <div class="view-header">
       <div>
-        <h1 class="view-title">Totaaloverzicht</h1>
-        <div class="view-sub">Alle leermomenten en activiteiten bij elkaar.</div>
+        <h1 class="view-title">${isList ? 'Vandaag en deze week' : 'Overzicht'}</h1>
+        <div class="view-sub">${isList ? 'Wat staat er de komende 7 dagen op de planning?' : 'Alle leermomenten en activiteiten bij elkaar.'}</div>
       </div>
       <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;">
+        ${isList ? '' : `
         <div class="calendar-nav">
-          <button class="btn btn-sm" onclick="calNav(-1)">‹</button>
+          <button class="btn btn-sm" onclick="calNav(-1)" aria-label="Vorige">‹</button>
           <span class="calendar-range-label" id="cal-range-label"></span>
-          <button class="btn btn-sm" onclick="calNav(1)">›</button>
+          <button class="btn btn-sm" onclick="calNav(1)" aria-label="Volgende">›</button>
           <button class="btn btn-sm" onclick="calToday()">Vandaag</button>
-        </div>
+        </div>`}
         <div class="toggle-group">
+          <button class="${isList ? 'active' : ''}" onclick="setCalMode('list')">Lijst</button>
           <button class="${calendarMode === 'week' ? 'active' : ''}" onclick="setCalMode('week')">Week</button>
           <button class="${calendarMode === 'month' ? 'active' : ''}" onclick="setCalMode('month')">Maand</button>
         </div>
       </div>
     </div>
+    ${backupBannerHTML()}
+    ${toCheckHTML()}
     <div id="calendar-holder"></div>
     <div id="bucket-holder"></div>
   `;
-  renderCalendar();
+  if(isList) renderAgendaList(); else renderCalendar();
   renderBucket();
 }
 function setCalMode(mode){ calendarMode = mode; renderOverzicht(); }
 function calNav(dir){
   calendarAnchor = calendarMode === 'week' ? addDays(calendarAnchor, dir * 7) : addMonths(calendarAnchor, dir);
   renderOverzicht();
+}
+
+/* ---- back-upherinnering: alles staat alleen op dit apparaat ---- */
+function backupBannerHTML(){
+  if(backupBannerHidden) return '';
+  const hasData = state.exams.length > 0 || state.sessions.length > 0;
+  if(!hasData) return '';
+  const last = state.meta && state.meta.lastExport;
+  if(last && daysBetween(last, todayISO()) < BACKUP_REMINDER_DAYS) return '';
+  return `
+    <div class="banner">
+      <span>Je planning staat alleen op dit apparaat. ${last ? `Je laatste back-up is van ${formatDateShort(last)}.` : 'Je hebt nog geen back-up gemaakt.'}</span>
+      <span style="display:flex;gap:6px;">
+        <button class="btn btn-sm btn-primary" onclick="exportData()">Back-up maken</button>
+        <button class="btn btn-sm btn-ghost" onclick="backupBannerHidden=true;renderMain();">Later</button>
+      </span>
+    </div>`;
+}
+
+/* ---- sessies die voorbij zijn en nog afgevinkt moeten worden ---- */
+function toCheckHTML(){
+  const list = sessionsToCheck();
+  if(!list.length) return '';
+  return `
+    <div class="warn-box">
+      <strong>Afvinken: heb je deze sessie${list.length === 1 ? '' : 's'} gedaan?</strong>
+      <div style="display:flex;flex-direction:column;gap:6px;margin-top:8px;">
+        ${list.slice(0, 6).map(s => {
+          const { topic, exam } = getTopic(s.topicId);
+          return `
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span class="nav-dot" style="background:${exam.color}"></span>
+              <span style="flex:1;min-width:160px;"><b>${escapeHTML(topic.name)}</b> <span style="color:var(--ink-soft)">· ${escapeHTML(exam.subject)} · ${formatDateShort(s.date)} ${s.startTime}</span></span>
+              <button class="btn btn-sm" onclick="markSession('${s.id}','done')">✓ Gedaan</button>
+              <button class="btn btn-sm" onclick="markSession('${s.id}','missed')">✗ Niet gedaan</button>
+            </div>`;
+        }).join('')}
+        ${list.length > 6 ? `<div class="bucket-hint">en nog ${list.length - 6} meer — vink ze af in de kalender.</div>` : ''}
+      </div>
+    </div>`;
+}
+
+/* ---- lijstweergave: vandaag + 6 dagen (startscherm op telefoon) ---- */
+function renderAgendaList(){
+  const holder = document.getElementById('calendar-holder');
+  const start = new Date();
+  const days = Array.from({length:7}, (_, i) => toISO(addDays(start, i)));
+  const upcomingExams = state.exams.filter(e => !examIsPast(e)).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 4);
+
+  holder.innerHTML = `
+    ${upcomingExams.length ? `
+      <div class="stats-row" style="margin:0 0 14px;">
+        ${upcomingExams.map(e => {
+          const d = daysBetween(todayISO(), e.date);
+          return `<div class="stat" style="border-left:4px solid ${e.color};cursor:pointer;" onclick="setView('${e.id}')">
+            <b>${d === 0 ? 'vandaag' : d}</b><span>${d === 0 ? '' : (d === 1 ? 'dag · ' : 'dagen · ')}${escapeHTML(e.subject)}</span></div>`;
+        }).join('')}
+      </div>` : ''}
+    <div class="agenda">
+      ${days.map(iso => agendaDayHTML(iso)).join('')}
+    </div>`;
+}
+function agendaDayHTML(iso){
+  const sessions = sessionsOnDate(iso).map(s => {
+    const f = getTopic(s.topicId);
+    return f ? { key: s.startTime, html: sessionChipHTML(s, f.topic, f.exam) } : null;
+  }).filter(Boolean);
+  const acts = activitiesOnDate(iso).map(a => ({ key: a.startTime, html: activityChipHTML(a) }));
+  const items = [...sessions, ...acts].sort((a, b) => a.key.localeCompare(b.key));
+  const exams = examsOnDate(iso);
+  const label = isToday(iso) ? 'Vandaag' : (daysBetween(todayISO(), iso) === 1 ? 'Morgen' : weekdayLong(iso));
+  return `
+    <div class="agenda-day ${isToday(iso) ? 'today' : ''}">
+      <div class="agenda-day-head">
+        <span>${label} <span style="font-weight:400;color:var(--ink-soft)">${formatDateShort(iso)}</span></span>
+        <button class="btn btn-sm" onclick="openPickTopicModal('${iso}')">+ Sessie</button>
+      </div>
+      <div class="agenda-day-body">
+        ${exams.map(e => `<div class="agenda-exam" style="background:${e.color}" onclick="setView('${e.id}')">Toets: ${escapeHTML(e.subject)}</div>`).join('')}
+        ${items.length ? items.map(x => x.html).join('') : (exams.length ? '' : '<div class="agenda-empty">Niets gepland</div>')}
+      </div>
+    </div>`;
+}
+
+/* ---- inplannen zonder slepen: kies een onderwerp voor een dag ---- */
+function openPickTopicModal(iso){
+  if(selectedTopicId && getTopic(selectedTopicId)){
+    const id = selectedTopicId; selectedTopicId = null;
+    openSessionModal({ mode: 'new', topicId: id, date: iso });
+    return;
+  }
+  const groups = state.exams.filter(e => !examIsPast(e))
+    .map(e => ({ exam: e, topics: e.topics.filter(t => !topicIsDone(t)) }))
+    .filter(g => g.topics.length);
+  if(!groups.length){
+    showToast('Voeg eerst een toets met onderwerpen toe.');
+    return;
+  }
+  openModal(`
+    <h2>Sessie inplannen</h2>
+    <div class="modal-context">${weekdayLong(iso)} ${formatDateNL(iso)}</div>
+    <form onsubmit="event.preventDefault(); const v=document.getElementById('pick-topic').value; if(v) openSessionModal({mode:'new', topicId:v, date:'${iso}'}); return false;">
+      <div class="modal-field">
+        <label class="field-label">Welk onderwerp?</label>
+        <select id="pick-topic" required>
+          ${groups.map(g => `<optgroup label="${escapeHTML(g.exam.subject)}">${g.topics.map(t => `<option value="${t.id}">${escapeHTML(t.name)}</option>`).join('')}</optgroup>`).join('')}
+        </select>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" onclick="closeModal()">Annuleren</button>
+        <button type="submit" class="btn btn-primary">Verder</button>
+      </div>
+    </form>`);
 }
 function calToday(){ calendarAnchor = new Date(); renderOverzicht(); }
 
@@ -647,7 +929,10 @@ function dayCellHTML(dateObj, opts){
         <span>${dateObj.getDate()}${opts.showMonth ? ' ' + MONTH_LABELS[dateObj.getMonth()].slice(0,3) : ''}</span>
         ${totalMin ? `<span class="daymin">${totalMin} min</span>` : ''}
       </div>
-      <div class="cal-items">${combined.map(c => c.html).join('')}</div>
+      <div class="cal-items">
+        ${examsOnDate(iso).map(e => `<div class="cal-exam" style="background:${e.color}" onclick="event.stopPropagation(); setView('${e.id}')">Toets: ${escapeHTML(e.subject)}</div>`).join('')}
+        ${combined.map(c => c.html).join('')}
+      </div>
     </div>`;
 }
 
@@ -691,7 +976,9 @@ function renderBucket(){
     <div class="bucket" ondragover="onBucketDragOver(event)" ondrop="onBucketDrop(event)" onclick="onBucketClick(event)">
       <div class="bucket-head">
         <h3>Onderwerpen</h3>
-        <span class="bucket-hint">${selectedTopicId ? 'Klik een dag om een sessie in te plannen' : 'Sleep naar een dag om een sessie te plannen \u2014 mag ook vaker dan \u00e9\u00e9n keer'}</span>
+        <span class="bucket-hint">${selectedTopicId
+          ? (calendarMode === 'list' ? 'Tik op \u201c+ Sessie\u201d bij een dag, of tik het onderwerp nog eens om te annuleren' : 'Klik nu op een dag om een sessie in te plannen')
+          : (isMobile() ? 'Tik op \u201c+ Sessie\u201d bij een dag om een onderwerp in te plannen' : 'Sleep naar een dag (of klik het onderwerp en dan een dag) \u2014 vaker inplannen mag, liefst verspreid')}</span>
       </div>
       <div class="bucket-groups">
         ${groups.length ? groups.map(g => `
@@ -719,18 +1006,24 @@ function topicChipHTML(topic, exam){
     </div>`;
 }
 
+function statusBadgeHTML(st){
+  if(st === 'done') return '<span class="status-badge done">\u2713 gedaan</span>';
+  if(st === 'missed') return '<span class="status-badge missed">niet gedaan</span>';
+  if(st === 'open') return '<span class="status-badge open">afvinken?</span>';
+  return '';
+}
 function sessionChipHTML(session, topic, exam){
-  const done = topicIsDone(topic);
+  const st = sessionStatus(session);
   return `
-    <div class="session-chip ${done ? 'done' : ''}"
+    <div class="session-chip st-${st}"
          style="border-left-color:${exam.color}"
-         draggable="true"
+         draggable="${isMobile() ? 'false' : 'true'}"
          ondragstart="onDragStart(event,'session','${session.id}')"
          onclick="event.stopPropagation(); openSessionModal({mode:'edit', sessionId:'${session.id}'})"
-         title="${escapeHTML(exam.subject)} \u2014 klik om te bewerken">
+         title="${escapeHTML(exam.subject)} \u2014 klik om te bewerken of af te vinken">
       <span class="sc-exam" style="color:${exam.color}">${escapeHTML(exam.subject)}</span>
-      <span class="sc-name ${done ? 'done-strike' : ''}">${done ? '\u2713 ' : ''}${escapeHTML(topic.name)}</span>
-      <span class="sc-time">${session.startTime}\u2013${session.endTime}</span>
+      <span class="sc-name">${escapeHTML(topic.name)}</span>
+      <span class="sc-time"><span>${session.startTime}\u2013${session.endTime}</span>${statusBadgeHTML(st)}</span>
     </div>`;
 }
 
@@ -758,6 +1051,7 @@ function renderExamDetail(examId){
   const days = daysBetween(todayISO(), exam.date);
   const progress = examProgress(exam);
   const doneCount = exam.topics.filter(topicIsDone).length;
+  const stats = examStats(exam);
 
   main.innerHTML = `
     <div class="view-header">
@@ -773,23 +1067,32 @@ function renderExamDetail(examId){
       <div class="exam-header-main">
         <div class="exam-subject">${escapeHTML(exam.subject)}</div>
         <div class="exam-date-row">
-          <span>${formatDateNL(exam.date)}</span>
-          <button class="btn btn-ghost btn-sm" onclick="editExamField('${exam.id}','subject')">naam</button>
-          <button class="btn btn-ghost btn-sm" onclick="editExamField('${exam.id}','date')">datum</button>
+          <span>${weekdayLong(exam.date)} ${formatDateNL(exam.date)}</span>
+          <button class="btn btn-ghost btn-sm" onclick="openEditExamModal('${exam.id}')">wijzigen</button>
         </div>
         <div class="progress-bar-track"><div class="progress-bar-fill" style="width:${Math.round(progress*100)}%;background:${past ? 'var(--ink-faint)' : 'var(--success)'}"></div></div>
         <div class="progress-bar-label">${doneCount} / ${exam.topics.length} onderwerpen klaar</div>
       </div>
       <div class="countdown-chip ${past ? 'past' : ''}">
         <span class="countdown-num">${Math.abs(days)}</span>
-        <span class="countdown-label">${past ? 'dagen geleden' : (days === 0 ? 'vandaag' : 'dagen te gaan')}</span>
+        <span class="countdown-label">${past ? (Math.abs(days) === 1 ? 'dag geleden' : 'dagen geleden') : (days === 0 ? 'vandaag' : (days === 1 ? 'dag te gaan' : 'dagen te gaan'))}</span>
       </div>
     </div>
+
+    ${stats.total ? `
+    <div class="stats-row">
+      <div class="stat"><b>${stats.total}</b><span>gepland</span></div>
+      <div class="stat"><b style="color:var(--success)">${stats.done}</b><span>gedaan</span></div>
+      <div class="stat"><b>${stats.missed}</b><span>niet gedaan</span></div>
+      ${stats.open ? `<div class="stat"><b style="color:var(--warn)">${stats.open}</b><span>nog afvinken</span></div>` : ''}
+    </div>` : ''}
+
+    ${warningsBoxHTML(exam)}
 
     <form class="topic-form" onsubmit="return handleAddTopic(event, '${exam.id}')">
       <div style="flex:1;min-width:220px;">
         <label class="field-label">Nieuw onderwerp</label>
-        <input type="text" id="new-topic-name" placeholder="bijv. Evenwichten" required>
+        <input type="text" id="new-topic-name" placeholder="bijv. Evenwichten" required style="width:100%;">
       </div>
       <button type="submit" class="btn btn-primary">+ Toevoegen</button>
     </form>
@@ -809,13 +1112,14 @@ function topicRowHTML(topic, exam){
       <div class="topic-row-top" onclick="toggleTopicExpand('${topic.id}')">
         <span class="chev">\u25b8</span>
         <span class="topic-row-name ${done ? 'done-strike' : ''}">${done ? '\u2713 ' : ''}${escapeHTML(topic.name)}</span>
-        <span class="topic-row-meta">${sessions.length} sessie${sessions.length === 1 ? '' : 's'}</span>
+        <span class="topic-row-meta">${sessions.filter(s => s.status === 'done').length}/${sessions.length} sessie${sessions.length === 1 ? '' : 's'} gedaan</span>
       </div>
       <div class="topic-detail">
         <label class="quick-done-row">
           <input type="checkbox" ${done ? 'checked' : ''} onchange="toggleTopicDoneQuick('${topic.id}', this.checked)">
           Onderwerp is klaar
         </label>
+        <div class="bucket-hint" style="margin:-4px 0 8px;">Vink een criterium pas af als je jezelf écht hebt getoetst — herlezen telt niet.</div>
         <div class="criteria-list">
           ${topic.criteria.map(c => `
             <label class="criteria-item ${c.done ? 'done' : ''}">
@@ -833,7 +1137,8 @@ function topicRowHTML(topic, exam){
         <div class="session-list">
           ${sessions.length ? sessions.map(s => `
             <div class="session-list-item">
-              <span class="sli-when">${formatDateShort(s.date)} \u00b7 ${s.startTime}\u2013${s.endTime}</span>
+              <span class="sli-when">${formatDateShort(s.date)} \u00b7 ${s.startTime}\u2013${s.endTime}${s.date >= exam.date ? ' \u00b7 <span style="color:var(--warn-ink)">na de toets</span>' : ''}</span>
+              ${statusBadgeHTML(sessionStatus(s))}
               <button type="button" class="btn btn-ghost btn-sm" onclick="openSessionModal({mode:'edit', sessionId:'${s.id}'})">bewerken</button>
             </div>`).join('') : '<div class="session-list-empty">Nog geen sessies ingepland.</div>'}
         </div>
@@ -866,7 +1171,11 @@ function readDragPayload(e){
   return draggingPayload;
 }
 function onDayDragOver(e){ e.preventDefault(); e.currentTarget.classList.add('dragover'); }
-function onDayDragLeave(e){ e.currentTarget.classList.remove('dragover'); }
+function onDayDragLeave(e){
+  // alleen weghalen als je de dagcel echt verlaat, niet bij het bewegen over een chip erin
+  if(e.relatedTarget && e.currentTarget.contains(e.relatedTarget)) return;
+  e.currentTarget.classList.remove('dragover');
+}
 function onDayDrop(e, iso){
   e.preventDefault();
   e.currentTarget.classList.remove('dragover');
@@ -923,14 +1232,22 @@ function openSessionModal({ mode, topicId, sessionId, date }){
   const st = session ? session.startTime : suggestStartTime();
   const et = session ? session.endTime : suggestEndTime(st);
   const done = topicIsDone(topic);
+  const status = session ? sessionStatus(session) : 'planned';
 
   openModal(`
-    <h2>${mode === 'edit' ? 'Sessie bewerken' : 'Sessie inplannen'}</h2>
-    <div class="modal-context"><span class="nav-dot" style="background:${exam.color};display:inline-block;margin-right:6px;"></span>${escapeHTML(exam.subject)} \u2014 ${escapeHTML(topic.name)}</div>
+    <h2>${mode === 'edit' ? 'Sessie' : 'Sessie inplannen'}</h2>
+    <div class="modal-context"><span class="nav-dot" style="background:${exam.color};display:inline-block;margin-right:6px;"></span>${escapeHTML(exam.subject)} \u2014 ${escapeHTML(topic.name)} \u00b7 toets ${formatDateShort(exam.date)}</div>
+    ${session && status !== 'planned' ? `
+      <label class="field-label">Heb je deze sessie gedaan?</label>
+      <div class="status-buttons">
+        <button type="button" class="btn ${status === 'done' ? 'chosen-done' : ''}" onclick="markSession('${session.id}','done', true)">\u2713 Gedaan</button>
+        <button type="button" class="btn ${status === 'missed' ? 'chosen-missed' : ''}" onclick="markSession('${session.id}','missed', true)">\u2717 Niet gedaan</button>
+      </div>` : ''}
     <form onsubmit="return handleSaveSession(event, '${mode}', ${session ? `'${session.id}'` : 'null'}, '${topic.id}')">
       <div class="modal-field">
         <label class="field-label">Datum</label>
-        <input type="date" id="session-date-input" value="${d}" required style="width:100%;">
+        <input type="date" id="session-date-input" value="${d}" required style="width:100%;" oninput="updateSessionDateWarning('${exam.date}')">
+        <div id="session-date-warning" class="bucket-hint" style="color:var(--warn-ink);margin-top:4px;">${d >= exam.date ? 'Deze datum ligt op of na de toets.' : ''}</div>
       </div>
       <div class="modal-row">
         <div class="modal-field">
@@ -968,15 +1285,54 @@ function handleSaveSession(e, mode, sessionId, topicId){
   }
   if(mode === 'edit'){
     const session = state.sessions.find(s => s.id === sessionId);
-    if(session){ session.date = date; session.startTime = start; session.endTime = end; }
+    if(session){
+      const moved = session.date !== date || session.startTime !== start || session.endTime !== end;
+      session.date = date; session.startTime = start; session.endTime = end;
+      // verplaatst naar de toekomst? dan is hij weer gewoon 'gepland'
+      if(moved && !sessionEnded(session)) session.status = null;
+    }
   }else{
-    state.sessions.push({ id: uid('sess'), topicId, date, startTime: start, endTime: end });
+    state.sessions.push({ id: uid('sess'), topicId, date, startTime: start, endTime: end, status: null });
   }
   saveState();
   closeModal();
   renderApp();
-  showToast(mode === 'edit' ? 'Sessie bijgewerkt' : 'Sessie ingepland');
+  const found = getTopic(topicId);
+  if(found && date >= found.exam.date && !examIsPast(found.exam)) showToast('Let op: deze sessie ligt op of na de toetsdatum');
+  else showToast(mode === 'edit' ? 'Sessie bijgewerkt' : 'Sessie ingepland');
   return false;
+}
+function updateSessionDateWarning(examDate){
+  const v = document.getElementById('session-date-input').value;
+  const el = document.getElementById('session-date-warning');
+  if(el) el.textContent = (v && v >= examDate) ? 'Deze datum ligt op of na de toets.' : '';
+}
+function markSession(sessionId, status, fromModal){
+  const session = state.sessions.find(s => s.id === sessionId);
+  if(!session) return;
+  session.status = status;
+  saveState();
+  if(status === 'missed'){
+    // meteen aanbieden om opnieuw in te plannen
+    const found = getTopic(session.topicId);
+    renderApp();
+    if(found && !examIsPast(found.exam)){
+      openModal(`
+        <h2>Opnieuw inplannen?</h2>
+        <div class="modal-context">${escapeHTML(found.exam.subject)} — ${escapeHTML(found.topic.name)}</div>
+        <p style="font-size:0.88rem;">Geen probleem, dat gebeurt. Plan het onderwerp op een nieuwe dag, het liefst niet pas vlak voor de toets (${formatDateShort(found.exam.date)}).</p>
+        <div class="modal-actions">
+          <button type="button" class="btn" onclick="closeModal()">Nu niet</button>
+          <button type="button" class="btn btn-primary" onclick="openSessionModal({mode:'new', topicId:'${found.topic.id}', date:'${toISO(addDays(new Date(), 1))}'})">Nieuwe sessie plannen</button>
+        </div>`);
+      return;
+    }
+    if(fromModal) closeModal();
+    return;
+  }
+  if(fromModal) closeModal();
+  renderApp();
+  showToast('Goed bezig — sessie afgevinkt');
 }
 function deleteSessionFromModal(sessionId){
   if(!confirm('Deze sessie verwijderen?')) return;
@@ -997,13 +1353,16 @@ function moveSessionToDate(sessionId, iso){
   const session = state.sessions.find(s => s.id === sessionId);
   if(!session) return;
   session.date = iso;
+  if(!sessionEnded(session)) session.status = null;
   saveState();
   renderApp();
-  showToast('Sessie verplaatst');
+  const found = getTopic(session.topicId);
+  showToast(found && iso >= found.exam.date && !examIsPast(found.exam) ? 'Verplaatst — let op: op of na de toetsdatum' : 'Sessie verplaatst');
 }
 function toggleTopicDoneQuick(topicId, makeDone){
   const found = getTopic(topicId);
   if(!found) return;
+  found.topic.done = makeDone;   // telt als er geen criteria (meer) zijn
   found.topic.criteria.forEach(c => { c.done = makeDone; });
   saveState();
   renderMain();
@@ -1059,19 +1418,40 @@ function confirmDeleteExam(examId){
   renderApp();
   showToast('Toets verwijderd');
 }
-function editExamField(examId, field){
+function openEditExamModal(examId){
   const exam = getExam(examId);
   if(!exam) return;
-  if(field === 'subject'){
-    const val = prompt('Naam van vak/toets:', exam.subject);
-    if(val && val.trim()){ exam.subject = val.trim(); }
-  }else if(field === 'date'){
-    const val = prompt('Nieuwe datum (JJJJ-MM-DD):', exam.date);
-    if(val && /^\d{4}-\d{2}-\d{2}$/.test(val.trim())){ exam.date = val.trim(); }
-    else if(val){ showToast('Ongeldige datum \u2014 gebruik JJJJ-MM-DD'); return; }
-  }
+  openModal(`
+    <h2>Toets wijzigen</h2>
+    <form onsubmit="return handleEditExam(event, '${exam.id}')">
+      <div class="modal-field">
+        <label class="field-label">Vak / toets</label>
+        <input type="text" id="edit-exam-subject" value="${escapeHTML(exam.subject)}" required style="width:100%;">
+      </div>
+      <div class="modal-field">
+        <label class="field-label">Datum</label>
+        <input type="date" id="edit-exam-date" value="${exam.date}" required style="width:100%;">
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" onclick="closeModal()">Annuleren</button>
+        <button type="submit" class="btn btn-primary">Opslaan</button>
+      </div>
+    </form>`);
+}
+function handleEditExam(e, examId){
+  e.preventDefault();
+  const exam = getExam(examId);
+  if(!exam) return false;
+  const subject = document.getElementById('edit-exam-subject').value.trim();
+  const date = document.getElementById('edit-exam-date').value;
+  if(!subject || !date) return false;
+  exam.subject = subject;
+  exam.date = date;
   saveState();
+  closeModal();
   renderApp();
+  showToast('Toets bijgewerkt');
+  return false;
 }
 
 /* =========================================================
@@ -1140,6 +1520,7 @@ function handleAddCriterion(e, topicId){
   found.topic.criteria.push({ id: uid('crit'), label, done:false });
   saveState();
   renderMain();
+  renderSidebar();
   return false;
 }
 
@@ -1271,6 +1652,9 @@ function deleteActivity(activityId){
    EXPORT / IMPORT
    ========================================================= */
 function exportData(){
+  state.meta = state.meta || {};
+  state.meta.lastExport = todayISO();
+  saveState();
   const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -1280,7 +1664,8 @@ function exportData(){
   a.click();
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
-  showToast('Planning ge\u00ebxporteerd');
+  renderApp();
+  showToast('Back-up opgeslagen \u2014 bewaar het bestand goed');
 }
 document.getElementById('import-file-input').addEventListener('change', function(e){
   const file = e.target.files[0];
@@ -1288,14 +1673,12 @@ document.getElementById('import-file-input').addEventListener('change', function
   const reader = new FileReader();
   reader.onload = function(evt){
     try{
-      const parsed = JSON.parse(evt.target.result);
-      if(!parsed || !Array.isArray(parsed.exams)){
+      const parsed = normalizeState(JSON.parse(evt.target.result));
+      if(!parsed){
         showToast('Dit bestand lijkt geen geldige planning te zijn.');
         return;
       }
-      if(!confirm('Importeren overschrijft je huidige planning in deze browser. Doorgaan?')) return;
-      if(!Array.isArray(parsed.sessions)) parsed.sessions = [];
-      if(!Array.isArray(parsed.activities)) parsed.activities = [];
+      if(!confirm('Terugzetten overschrijft je huidige planning op dit apparaat. Doorgaan?')) return;
       state = parsed;
       saveState();
       currentView = 'overzicht';
@@ -1315,6 +1698,13 @@ document.getElementById('import-file-input').addEventListener('change', function
    INIT
    ========================================================= */
 renderApp();
+// Bij draaien van telefoon/venster wisselen: mobiele weergave bijwerken.
+window.matchMedia(MOBILE_QUERY).addEventListener('change', () => renderApp());
+// Elke minuut opnieuw tekenen als de app openstaat, zodat afgelopen sessies "afvinken?" krijgen.
+setInterval(() => {
+  const typing = document.activeElement && /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName);
+  if(!document.getElementById('modal-root').innerHTML && !typing) renderMain();
+}, 60000);
 </script>
 </body>
 </html>
